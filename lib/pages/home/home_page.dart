@@ -141,6 +141,15 @@ class _HomePageState extends State<HomePage>
   int _streak = 1;
 
   // ============================================================
+  // 🏰 GUILD BONUS STATE (SERVER-VERIFIED, CYCLE-LOCKED)
+  // ============================================================
+
+  String? _guildId;
+  bool _guildBonusActive = false;
+  double _guildMiningBonusPercent = 0.0;
+  int _guildActiveMembers = 0;
+
+  // ============================================================
   // 📺 AD / POWER BOOST STATE
   // ============================================================
 
@@ -890,6 +899,22 @@ class _HomePageState extends State<HomePage>
       final int safeStreak =
           streak > 0 ? streak : 1;
 
+      // Guild bonus is read from the server's mining-cycle snapshot.
+      final String? guildId =
+          data['guildId'] is String &&
+                  (data['guildId'] as String).trim().isNotEmpty
+              ? (data['guildId'] as String).trim()
+              : null;
+
+      final bool guildBonusActive =
+          _asBool(data['guildBonusActive']) ?? false;
+
+      final double guildBonusPercent =
+          _asDouble(data['guildMiningBonusPercent']) ?? 0.0;
+
+      final int guildActiveMembers =
+          _asInt(data['guildActiveMembers']) ?? 0;
+
       if (!mounted) {
         return;
       }
@@ -905,6 +930,15 @@ class _HomePageState extends State<HomePage>
         _miningRemainingMs = safeRemaining;
 
         _streak = safeStreak;
+
+        _guildId = guildId;
+        _guildBonusActive = guildBonusActive;
+        _guildMiningBonusPercent =
+            guildBonusPercent.isFinite && guildBonusPercent >= 0
+                ? guildBonusPercent
+                : 0.0;
+        _guildActiveMembers =
+            guildActiveMembers.clamp(0, 20).toInt();
 
         _maxAdsPerDay = safeMaxAds;
 
@@ -1929,6 +1963,183 @@ class _HomePageState extends State<HomePage>
   }
 
   // ============================================================
+  // 🏰 GUILD BONUS CARD
+  // ============================================================
+
+  Widget _buildGuildBonusCard() {
+    final String code =
+        AppLocalizations.normalizeLanguageCode(
+      widget.languageCode,
+    );
+
+    String title;
+    String membersLabel;
+    String lockedLabel;
+    String noGuildText;
+    String inactiveText;
+
+    switch (code) {
+      case 'fi':
+        title = 'Guild-bonus';
+        membersLabel = 'Aktiiviset jäsenet';
+        lockedLabel = 'Louhintajaksolle lukittu bonus';
+        noGuildText = 'Guild-bonus näkyy, kun louhintajakso on käynnissä';
+        inactiveText = 'Guild-bonus ei ole aktiivinen tässä louhintajaksossa';
+        break;
+      case 'de':
+        title = 'Guild-Bonus';
+        membersLabel = 'Aktive Mitglieder';
+        lockedLabel = 'Für diesen Mining-Zyklus festgelegt';
+        noGuildText = 'Der Guild-Bonus wird während eines aktiven Mining-Zyklus angezeigt';
+        inactiveText = 'In diesem Mining-Zyklus ist kein Guild-Bonus aktiv';
+        break;
+      case 'es':
+        title = 'Bonus de Guild';
+        membersLabel = 'Miembros activos';
+        lockedLabel = 'Bonus fijado para este ciclo';
+        noGuildText = 'El bonus de Guild se muestra durante un ciclo de minería activo';
+        inactiveText = 'No hay bonus de Guild activo en este ciclo';
+        break;
+      case 'fr':
+        title = 'Bonus de Guild';
+        membersLabel = 'Membres actifs';
+        lockedLabel = 'Bonus fixé pour ce cycle';
+        noGuildText = 'Le bonus de Guild apparaît pendant un cycle de minage actif';
+        inactiveText = 'Aucun bonus de Guild actif pour ce cycle';
+        break;
+      case 'zh':
+        title = 'Guild 加成';
+        membersLabel = '活跃成员';
+        lockedLabel = '本挖矿周期已锁定加成';
+        noGuildText = 'Guild 加成会在挖矿周期启动时显示';
+        inactiveText = '本挖矿周期没有启用 Guild 加成';
+        break;
+      case 'vi':
+        title = 'Guild Bonus';
+        membersLabel = 'Thành viên hoạt động';
+        lockedLabel = 'Bonus đã khóa cho chu kỳ này';
+        noGuildText = 'Guild Bonus sẽ hiển thị khi chu kỳ đào đang hoạt động';
+        inactiveText = 'Chu kỳ này không có Guild bonus hoạt động';
+        break;
+      case 'ja':
+        title = 'Guildボーナス';
+        membersLabel = 'アクティブメンバー';
+        lockedLabel = 'この採掘サイクルに固定されたボーナス';
+        noGuildText = 'Guildボーナスは採掘サイクル中に表示されます';
+        inactiveText = 'この採掘サイクルではGuildボーナスは有効ではありません';
+        break;
+      case 'en':
+      default:
+        title = 'Guild Bonus';
+        membersLabel = 'Active members';
+        lockedLabel = 'Bonus locked for this mining cycle';
+        noGuildText = 'Guild bonus is shown when a mining cycle is active';
+        inactiveText = 'No Guild bonus is active for this mining cycle';
+        break;
+    }
+
+
+    final bool hasGuildCycle =
+        _guildId != null && _miningActive;
+
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardColor.withOpacity(0.94),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: accentColor.withOpacity(0.45),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.groups_rounded,
+                color: accentColor,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: primaryTextColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                '${_formatNumber(_guildMiningBonusPercent)}%',
+                style: const TextStyle(
+                  color: accentColor,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (_guildId == null)
+            Text(
+              noGuildText,
+              style: const TextStyle(
+                color: secondaryTextColor,
+                fontSize: 13,
+              ),
+            )
+          else ...[
+            Row(
+              children: [
+                const Icon(
+                  Icons.person_rounded,
+                  color: secondaryTextColor,
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    membersLabel,
+                    style: const TextStyle(
+                      color: secondaryTextColor,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$_guildActiveMembers',
+                  style: const TextStyle(
+                    color: primaryTextColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              hasGuildCycle
+                  ? lockedLabel
+                  : inactiveText,
+              style: TextStyle(
+                color: _guildBonusActive
+                    ? const Color(0xFF7FE6B5)
+                    : secondaryTextColor,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+
+  // ============================================================
   // ⛏️ MINING BUTTON
   // ============================================================
 
@@ -2193,6 +2404,17 @@ class _HomePageState extends State<HomePage>
                         ),
                         child:
                             _buildStatsRow(),
+                      ),
+                      const SizedBox(
+                        height: 12,
+                      ),
+                      Padding(
+                        padding:
+                            const EdgeInsets.symmetric(
+                          horizontal: 16,
+                        ),
+                        child:
+                            _buildGuildBonusCard(),
                       ),
                       const SizedBox(
                         height: 12,
