@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ============================================================
@@ -129,7 +130,7 @@ async function inspectGuildNames() {
         ? guildData.name.trim()
         : "";
 
-    // FIX: use the correctly defined originalName variable.
+    // FIX: Normalize the correctly defined originalName.
     const normalizedName =
       normalizeGuildName(originalName);
 
