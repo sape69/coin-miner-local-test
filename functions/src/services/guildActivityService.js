@@ -7,23 +7,24 @@
 //
 // Features:
 // - Server-verified mining activity
-// - Active miner detection (30 minutes)
+// - Active mining detection during the full mining cycle
+// - Recent activity detection (30 minutes)
 // - Guild mining bonus calculation
 // - Transaction-safe Guild bonus snapshot
 // - Transaction-safe membership validation
 //
-// Rules:
-// - Activity must be recorded by trusted backend code
-// - Never expose recordGuildMiningActivity directly to clients
-// - Guild bonus increases mining power
-// - Guild bonus does NOT award direct STL
-// - Guild bonus snapshot is calculated server-side
+// Active member:
+// - Currently active mining cycle, OR
+// - Verified activity within the last 30 minutes
+//
+// Guild bonus increases mining power.
+// It does NOT award direct STL.
 //
 // ============================================================
 
 
 // ============================================================
-// 🔥 FIREBASE
+// FIREBASE
 // ============================================================
 
 const {
@@ -33,7 +34,7 @@ const {
 
 
 // ============================================================
-// ⚙️ GUILD CONFIG
+// GUILD CONFIG
 // ============================================================
 
 const {
@@ -47,23 +48,14 @@ const {
 // ============================================================
 
 function getUserRef(uid) {
-  return db
-    .collection("users")
-    .doc(uid);
+  return db.collection("users").doc(uid);
 }
-
 
 function getGuildRef(guildId) {
-  return db
-    .collection("guilds")
-    .doc(guildId);
+  return db.collection("guilds").doc(guildId);
 }
 
-
-function getGuildMemberRef(
-  guildId,
-  uid,
-) {
+function getGuildMemberRef(guildId, uid) {
   return getGuildRef(guildId)
     .collection("members")
     .doc(uid);
@@ -71,24 +63,37 @@ function getGuildMemberRef(
 
 
 // ============================================================
-// TIMESTAMP HELPER
+// TIMESTAMP HELPERS
 // ============================================================
 
-function timestampToMillis(timestamp) {
-  if (!timestamp) {
-    return null;
+function timestampToMillis(value) {
+  if (!value) return null;
+
+  if (typeof value.toMillis === "function") {
+    return value.toMillis();
+  }
+
+  if (typeof value.toDate === "function") {
+    return value.toDate().getTime();
+  }
+
+  if (value instanceof Date) {
+    return value.getTime();
   }
 
   if (
-    typeof timestamp.toMillis === "function"
+    typeof value === "number" &&
+    Number.isFinite(value)
   ) {
-    return timestamp.toMillis();
+    return value;
   }
 
-  if (
-    timestamp instanceof Date
-  ) {
-    return timestamp.getTime();
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+
+    return Number.isFinite(parsed)
+      ? parsed
+      : null;
   }
 
   return null;
@@ -96,16 +101,69 @@ function timestampToMillis(timestamp) {
 
 
 // ============================================================
+// CURRENT MINING DETECTION
+// ============================================================
+
+function isMiningCurrentlyActive(userData, nowMs) {
+  if (!userData) return false;
+
+  const startMs = timestampToMillis(
+    userData.miningStartedAt,
+  );
+
+  const endMs = timestampToMillis(
+    userData.miningEndsAt,
+  );
+
+  return (
+    startMs !== null &&
+    endMs !== null &&
+    startMs > 0 &&
+    endMs > startMs &&
+    nowMs >= startMs &&
+    nowMs < endMs
+  );
+}
+
+
+// ============================================================
+// ACTIVE MEMBER DETECTION
+// ============================================================
+
+function isGuildMemberActive(
+  memberData,
+  userData,
+  nowMs,
+) {
+  const activeThreshold =
+    nowMs - GUILD_ACTIVE_WINDOW_MS;
+
+  const lastActiveMs = timestampToMillis(
+    memberData?.lastActiveAt,
+  );
+
+  const recentlyActive =
+    lastActiveMs !== null &&
+    lastActiveMs >= activeThreshold;
+
+  const currentlyMining =
+    isMiningCurrentlyActive(
+      userData,
+      nowMs,
+    );
+
+  return recentlyActive || currentlyMining;
+}
+
+
+// ============================================================
 // RECORD VERIFIED MINING ACTIVITY
 // ============================================================
 //
-// IMPORTANT:
+// Called ONLY from trusted server-side code after verified
+// mining activity.
 //
-// Call ONLY from trusted server-side mining functions,
-// after mining activity has been successfully verified.
-//
-// Never expose this function directly as a callable
-// client function.
+// Never expose this function directly to clients.
 //
 // ============================================================
 
@@ -121,30 +179,16 @@ async function recordGuildMiningActivity(uid) {
     };
   }
 
-  const cleanUid =
-    uid.trim();
-
-  const userRef =
-    getUserRef(cleanUid);
-
-  // ----------------------------------------------------------
-  // TRANSACTION
-  // ----------------------------------------------------------
+  const cleanUid = uid.trim();
+  const userRef = getUserRef(cleanUid);
 
   return db.runTransaction(
     async (transaction) => {
-      // --------------------------------------------------------
-      // READ USER
-      // --------------------------------------------------------
+      const userSnapshot = await transaction.get(
+        userRef,
+      );
 
-      const userSnapshot =
-        await transaction.get(
-          userRef,
-        );
-
-      if (
-        !userSnapshot.exists
-      ) {
+      if (!userSnapshot.exists) {
         return {
           success: false,
           reason: "user_not_found",
@@ -154,8 +198,7 @@ async function recordGuildMiningActivity(uid) {
       const userData =
         userSnapshot.data() || {};
 
-      const guildId =
-        userData.guildId;
+      const guildId = userData.guildId;
 
       if (
         typeof guildId !== "string" ||
@@ -167,71 +210,38 @@ async function recordGuildMiningActivity(uid) {
         };
       }
 
-      const cleanGuildId =
-        guildId.trim();
+      const cleanGuildId = guildId.trim();
 
-      // --------------------------------------------------------
-      // REFERENCES
-      // --------------------------------------------------------
+      const guildRef = getGuildRef(
+        cleanGuildId,
+      );
 
-      const guildRef =
-        getGuildRef(
-          cleanGuildId,
-        );
+      const memberRef = getGuildMemberRef(
+        cleanGuildId,
+        cleanUid,
+      );
 
-      const memberRef =
-        getGuildMemberRef(
-          cleanGuildId,
-          cleanUid,
-        );
+      const guildSnapshot = await transaction.get(
+        guildRef,
+      );
 
-      // --------------------------------------------------------
-      // READ GUILD
-      // --------------------------------------------------------
+      const memberSnapshot = await transaction.get(
+        memberRef,
+      );
 
-      const guildSnapshot =
-        await transaction.get(
-          guildRef,
-        );
-
-      // --------------------------------------------------------
-      // READ MEMBER
-      // --------------------------------------------------------
-
-      const memberSnapshot =
-        await transaction.get(
-          memberRef,
-        );
-
-      // --------------------------------------------------------
-      // VALIDATE GUILD
-      // --------------------------------------------------------
-
-      if (
-        !guildSnapshot.exists
-      ) {
+      if (!guildSnapshot.exists) {
         return {
           success: false,
           reason: "guild_not_found",
         };
       }
 
-      // --------------------------------------------------------
-      // VALIDATE MEMBERSHIP
-      // --------------------------------------------------------
-
-      if (
-        !memberSnapshot.exists
-      ) {
+      if (!memberSnapshot.exists) {
         return {
           success: false,
           reason: "guild_membership_not_found",
         };
       }
-
-      // --------------------------------------------------------
-      // UPDATE VERIFIED ACTIVITY
-      // --------------------------------------------------------
 
       transaction.update(
         memberRef,
@@ -243,10 +253,6 @@ async function recordGuildMiningActivity(uid) {
             FieldValue.serverTimestamp(),
         },
       );
-
-      // --------------------------------------------------------
-      // RESULT
-      // --------------------------------------------------------
 
       return {
         success: true,
@@ -261,16 +267,13 @@ async function recordGuildMiningActivity(uid) {
 // TRANSACTION-SAFE GUILD MINING BONUS SNAPSHOT
 // ============================================================
 //
-// This function is intended to be called from an existing
-// Firestore transaction.
+// Intended for existing Firestore transactions.
 //
-// IMPORTANT:
-// - userSnapshot must be read from the same transaction.
-// - All reads must happen before transaction writes.
-// - This function does not write any documents.
-// - The mining starter is counted as active when its verified
-//   mining start is being processed.
-// - The bonus is returned as a snapshot for the new cycle.
+// Active members are counted using:
+// 1. Currently running mining cycle
+// 2. Verified activity within 30 minutes
+//
+// All reads are completed before caller transaction writes.
 //
 // ============================================================
 
@@ -280,10 +283,6 @@ async function getGuildMiningBonusSnapshot(
   nowMs = Date.now(),
   activeUid = null,
 ) {
-  // ----------------------------------------------------------
-  // VALIDATE INPUT
-  // ----------------------------------------------------------
-
   if (
     !transaction ||
     typeof transaction.get !== "function"
@@ -312,20 +311,14 @@ async function getGuildMiningBonusSnapshot(
     };
   }
 
-  const safeNowMs =
-    Number.isFinite(nowMs)
-      ? nowMs
-      : Date.now();
+  const safeNowMs = Number.isFinite(nowMs)
+    ? nowMs
+    : Date.now();
 
   const userData =
     userSnapshot.data() || {};
 
-  const guildId =
-    userData.guildId;
-
-  // ----------------------------------------------------------
-  // USER NOT IN GUILD
-  // ----------------------------------------------------------
+  const guildId = userData.guildId;
 
   if (
     typeof guildId !== "string" ||
@@ -343,17 +336,11 @@ async function getGuildMiningBonusSnapshot(
     };
   }
 
-  const cleanGuildId =
-    guildId.trim();
+  const cleanGuildId = guildId.trim();
 
-  // ----------------------------------------------------------
-  // REFERENCES
-  // ----------------------------------------------------------
-
-  const guildRef =
-    getGuildRef(
-      cleanGuildId,
-    );
+  const guildRef = getGuildRef(
+    cleanGuildId,
+  );
 
   const membersRef =
     guildRef.collection("members");
@@ -361,28 +348,16 @@ async function getGuildMiningBonusSnapshot(
   // ----------------------------------------------------------
   // TRANSACTION READS
   // ----------------------------------------------------------
-  //
-  // All reads are performed before any writes by the caller.
-  //
-  // ----------------------------------------------------------
 
-  const guildSnapshot =
-    await transaction.get(
-      guildRef,
-    );
+  const guildSnapshot = await transaction.get(
+    guildRef,
+  );
 
-  const membersSnapshot =
-    await transaction.get(
-      membersRef,
-    );
+  const membersSnapshot = await transaction.get(
+    membersRef,
+  );
 
-  // ----------------------------------------------------------
-  // VALIDATE GUILD
-  // ----------------------------------------------------------
-
-  if (
-    !guildSnapshot.exists
-  ) {
+  if (!guildSnapshot.exists) {
     return {
       success: false,
       inGuild: true,
@@ -394,67 +369,75 @@ async function getGuildMiningBonusSnapshot(
     };
   }
 
+  const memberDocuments =
+    membersSnapshot.docs || [];
+
+  // ----------------------------------------------------------
+  // READ MEMBER USER PROFILES
+  // ----------------------------------------------------------
+  //
+  // User profiles contain the actual mining start/end times.
+  // These are read inside the same transaction.
+  //
+  // ----------------------------------------------------------
+
+  const memberUserSnapshots = await Promise.all(
+    memberDocuments.map((memberDocument) =>
+      transaction.get(
+        getUserRef(memberDocument.id),
+      ),
+    ),
+  );
+
   // ----------------------------------------------------------
   // COUNT ACTIVE MEMBERS
   // ----------------------------------------------------------
 
-  const activeThreshold =
-    safeNowMs -
-    GUILD_ACTIVE_WINDOW_MS;
-
   let activeMembers = 0;
-
   let totalMembers = 0;
-
   let currentUserIsMember = false;
 
-  membersSnapshot.forEach(
-    (memberDocument) => {
-      totalMembers++;
+  for (let index = 0; index < memberDocuments.length; index++) {
+    const memberDocument =
+      memberDocuments[index];
 
-      const memberUid =
-        memberDocument.id;
+    const memberData =
+      memberDocument.data() || {};
 
-      const memberData =
-        memberDocument.data() || {};
+    const memberUid =
+      memberDocument.id;
 
-      const lastActiveAt =
-        memberData.lastActiveAt;
+    const memberUserSnapshot =
+      memberUserSnapshots[index];
 
-      const lastActiveMs =
-        timestampToMillis(
-          lastActiveAt,
-        );
+    const memberUserData =
+      memberUserSnapshot.exists
+        ? memberUserSnapshot.data() || {}
+        : {};
 
-      const isCurrentUser =
-        typeof activeUid === "string" &&
-        activeUid.trim() === memberUid;
+    totalMembers++;
 
-      if (isCurrentUser) {
-        currentUserIsMember = true;
-      }
+    const isCurrentUser =
+      typeof activeUid === "string" &&
+      activeUid.trim() === memberUid;
 
-      // --------------------------------------------------------
-      // VERIFIED ACTIVE MEMBER
-      // --------------------------------------------------------
+    if (isCurrentUser) {
+      currentUserIsMember = true;
+    }
 
-      const isRecentlyActive =
-        lastActiveMs !== null &&
-        lastActiveMs >=
-          activeThreshold;
+    const active =
+      isGuildMemberActive(
+        memberData,
+        memberUserData,
+        safeNowMs,
+      );
 
-      // --------------------------------------------------------
-      // COUNT MEMBER
-      // --------------------------------------------------------
-
-      if (
-        isRecentlyActive ||
-        isCurrentUser
-      ) {
-        activeMembers++;
-      }
-    },
-  );
+    // The miner starting a new verified cycle is counted
+    // immediately in the bonus snapshot.
+    if (active || isCurrentUser) {
+      activeMembers++;
+    }
+  }
 
   // ----------------------------------------------------------
   // VALIDATE CURRENT USER MEMBERSHIP
@@ -481,9 +464,7 @@ async function getGuildMiningBonusSnapshot(
   // ----------------------------------------------------------
 
   const bonusPercent =
-    calculateGuildBonus(
-      activeMembers,
-    );
+    calculateGuildBonus(activeMembers);
 
   // ----------------------------------------------------------
   // RESULT
@@ -512,11 +493,11 @@ async function getGuildMiningBonusSnapshot(
 // GET GUILD ACTIVITY
 // ============================================================
 //
-// Counts Guild members whose verified mining activity
-// occurred within the configured active window.
+// Counts members who are:
+// - Currently mining, OR
+// - Recently active within the configured active window.
 //
 // Read-only.
-//
 // ============================================================
 
 async function getGuildActivity(guildId) {
@@ -525,29 +506,18 @@ async function getGuildActivity(guildId) {
     !guildId.trim() ||
     guildId.length > 128
   ) {
-    throw new Error(
-      "Invalid guildId",
-    );
+    throw new Error("Invalid guildId");
   }
 
-  const cleanGuildId =
-    guildId.trim();
+  const cleanGuildId = guildId.trim();
 
-  const guildRef =
-    getGuildRef(
-      cleanGuildId,
-    );
+  const guildRef = getGuildRef(
+    cleanGuildId,
+  );
 
-  // ----------------------------------------------------------
-  // READ GUILD
-  // ----------------------------------------------------------
+  const guildSnapshot = await guildRef.get();
 
-  const guildSnapshot =
-    await guildRef.get();
-
-  if (
-    !guildSnapshot.exists
-  ) {
+  if (!guildSnapshot.exists) {
     return {
       success: false,
       reason: "guild_not_found",
@@ -557,62 +527,66 @@ async function getGuildActivity(guildId) {
     };
   }
 
+  const membersSnapshot = await guildRef
+    .collection("members")
+    .get();
+
+  const memberDocuments =
+    membersSnapshot.docs || [];
+
+  const now = Date.now();
+
   // ----------------------------------------------------------
-  // READ MEMBERS
+  // READ MEMBER USER PROFILES
   // ----------------------------------------------------------
 
-  const membersSnapshot =
-    await guildRef
-      .collection("members")
-      .get();
+  const memberUserSnapshots = await Promise.all(
+    memberDocuments.map((memberDocument) =>
+      getUserRef(memberDocument.id).get(),
+    ),
+  );
 
-  const now =
-    Date.now();
-
-  const activeThreshold =
-    now - GUILD_ACTIVE_WINDOW_MS;
+  // ----------------------------------------------------------
+  // COUNT MEMBERS
+  // ----------------------------------------------------------
 
   let activeMembers = 0;
-
   let totalMembers = 0;
 
-  // ----------------------------------------------------------
-  // COUNT ACTIVE MEMBERS
-  // ----------------------------------------------------------
+  for (let index = 0; index < memberDocuments.length; index++) {
+    const memberDocument =
+      memberDocuments[index];
 
-  membersSnapshot.forEach(
-    (memberDocument) => {
-      totalMembers++;
+    const memberData =
+      memberDocument.data() || {};
 
-      const memberData =
-        memberDocument.data() || {};
+    const memberUserSnapshot =
+      memberUserSnapshots[index];
 
-      const lastActiveAt =
-        memberData.lastActiveAt;
+    const userData =
+      memberUserSnapshot.exists
+        ? memberUserSnapshot.data() || {}
+        : {};
 
-      const lastActiveMs =
-        timestampToMillis(
-          lastActiveAt,
-        );
+    totalMembers++;
 
-      if (
-        lastActiveMs !== null &&
-        lastActiveMs >=
-          activeThreshold
-      ) {
-        activeMembers++;
-      }
-    },
-  );
+    if (
+      isGuildMemberActive(
+        memberData,
+        userData,
+        now,
+      )
+    ) {
+      activeMembers++;
+    }
+  }
 
   // ----------------------------------------------------------
   // CALCULATE BONUS
   // ----------------------------------------------------------
 
   const bonusPercent =
-    calculateGuildBonus(
-      activeMembers,
-    );
+    calculateGuildBonus(activeMembers);
 
   // ----------------------------------------------------------
   // RESULT
@@ -640,27 +614,19 @@ async function getGuildActivity(guildId) {
 // GUILD BONUS CALCULATION
 // ============================================================
 
-function calculateGuildBonus(
-  activeMembers,
-) {
-  const count =
-    Math.max(
-      0,
-      Math.floor(
-        Number(activeMembers) || 0,
-      ),
-    );
+function calculateGuildBonus(activeMembers) {
+  const count = Math.max(
+    0,
+    Math.floor(
+      Number(activeMembers) || 0,
+    ),
+  );
 
   let bonusPercent = 0;
 
-  for (
-    const tier of GUILD_BONUS_TIERS
-  ) {
-    if (
-      count >= tier.minActiveMembers
-    ) {
-      bonusPercent =
-        tier.bonusPercent;
+  for (const tier of GUILD_BONUS_TIERS) {
+    if (count >= tier.minActiveMembers) {
+      bonusPercent = tier.bonusPercent;
     }
   }
 
@@ -677,5 +643,7 @@ module.exports = {
   getGuildActivity,
   getGuildMiningBonusSnapshot,
   calculateGuildBonus,
+  isMiningCurrentlyActive,
+  isGuildMemberActive,
   GUILD_ACTIVE_WINDOW_MS,
 };
