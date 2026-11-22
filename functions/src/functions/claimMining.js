@@ -516,6 +516,8 @@ function createClaimMining({
             );
 
             let newBalance = oldBalance;
+            // Ledger balance after mining collection, before achievement rewards.
+            let miningBalanceAfterCollection = oldBalance;
             let collected = 0;
 
             let previousBase = 0;
@@ -558,6 +560,7 @@ function createClaimMining({
 
               if (collected > 0) {
                 newBalance = oldBalance + collected;
+                miningBalanceAfterCollection = newBalance;
                 completedPrevious = true;
               }
             }
@@ -841,7 +844,7 @@ function createClaimMining({
                     "Stella Mining Complete 🐱⛏️✨",
 
                   amount: collected,
-                  balanceAfter: newBalance,
+                  balanceAfter: miningBalanceAfterCollection,
 
                   hashRate:
                     historicalHashRate(data),
