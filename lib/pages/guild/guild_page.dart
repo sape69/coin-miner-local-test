@@ -5,29 +5,27 @@ import 'package:flutter/services.dart';
 // ============================================================
 // 🐱 STELLURIINI - GUILD PAGE
 // ============================================================
-// Guild community UI backed by the existing Firebase callable functions.
-// Callable functions used:
-//   getGuildData()
-//   createGuild({name})
-//   joinGuild({inviteCode})
+// Guild community UI backed by Firebase callable functions.
+// Supports:
+// - getGuildData
+// - createGuild
+// - joinGuild
+// - leaveGuild
+// - kickGuildMember
+// - transferGuildLeadership
 // ============================================================
 
 class GuildPage extends StatefulWidget {
   final String languageCode;
-
 
   const GuildPage({
     super.key,
     required this.languageCode,
   });
 
-
-
   @override
   State<GuildPage> createState() => _GuildPageState();
 }
-
-
 
 class _GuildPageState extends State<GuildPage> {
   static const Color _background = Color(0xFF120B24);
@@ -44,24 +42,21 @@ class _GuildPageState extends State<GuildPage> {
   final FirebaseFunctions _functions =
       FirebaseFunctions.instanceFor(region: 'us-central1');
 
-
   final TextEditingController _guildNameController = TextEditingController();
   final TextEditingController _inviteCodeController = TextEditingController();
-
 
   Map<String, dynamic>? _guildData;
   bool _loading = true;
   bool _creating = false;
   bool _joining = false;
+  bool _leaving = false;
+  bool _kicking = false;
+  bool _transferring = false;
   String? _error;
   String? _notice;
 
-
   bool get _isFinnish => widget.languageCode.toLowerCase().startsWith('fi');
-
-
   String _t(String fi, String en) => _isFinnish ? fi : en;
-
 
   @override
   void initState() {
@@ -69,14 +64,12 @@ class _GuildPageState extends State<GuildPage> {
     _loadGuildData();
   }
 
-
   @override
   void dispose() {
     _guildNameController.dispose();
     _inviteCodeController.dispose();
     super.dispose();
   }
-
 
   Future<void> _loadGuildData() async {
     if (!mounted) return;
@@ -95,7 +88,8 @@ class _GuildPageState extends State<GuildPage> {
     } on FirebaseFunctionsException catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.message ?? _t('Guild-tietojen lataus epäonnistui.', 'Could not load Guild data.');
+        _error = e.message ??
+            _t('Guild-tietojen lataus epäonnistui.', 'Could not load Guild data.');
         _loading = false;
       });
     } catch (_) {
@@ -106,7 +100,6 @@ class _GuildPageState extends State<GuildPage> {
       });
     }
   }
-
 
   Future<void> _createGuild() async {
     final name = _guildNameController.text.trim();
@@ -125,7 +118,8 @@ class _GuildPageState extends State<GuildPage> {
       _guildNameController.clear();
       if (mounted) {
         setState(() {
-          _notice = data['message']?.toString() ?? _t('Guild luotu onnistuneesti!', 'Guild created successfully!');
+          _notice = data['message']?.toString() ??
+              _t('Guild luotu onnistuneesti!', 'Guild created successfully!');
         });
       }
       await _loadGuildData();
@@ -138,11 +132,10 @@ class _GuildPageState extends State<GuildPage> {
     }
   }
 
-
   Future<void> _joinGuild() async {
     final code = _inviteCodeController.text.trim().toUpperCase();
     if (code.isEmpty) {
-      _showMessage(_t('Syötä kutsukoodi.', 'Enter an invite code.'));
+      _showMessage(_t('Syötä kutsukoodi.', 'Enter an invite code'));
       return;
     }
     setState(() {
@@ -156,7 +149,8 @@ class _GuildPageState extends State<GuildPage> {
       _inviteCodeController.clear();
       if (mounted) {
         setState(() {
-          _notice = data['message']?.toString() ?? _t('Liityit Guildiin!', 'You joined the Guild!');
+          _notice = data['message']?.toString() ??
+              _t('Liityit Guildiin!', 'You joined the Guild!');
         });
       }
       await _loadGuildData();
@@ -169,6 +163,150 @@ class _GuildPageState extends State<GuildPage> {
     }
   }
 
+  Future<void> _leaveGuild() async {
+    final confirmed = await _confirmAction(
+      title: _t('Poistu Guildista?', 'Leave Guild?'),
+      message: _t(
+        'Poistut tästä Guildista. Uuteen Guildiin liittyminen ei ole mahdollista 24 tuntiin.',
+        'You will leave this Guild. Joining another Guild will be unavailable for 24 hours.',
+      ),
+      confirmText: _t('Poistu', 'Leave'),
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() {
+      _leaving = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final result = await _functions.httpsCallable('leaveGuild').call();
+      final data = Map<String, dynamic>.from(result.data as Map);
+      if (mounted) {
+        setState(() {
+          _notice = data['message']?.toString() ??
+              _t('Poistuit Guildista.', 'You left the Guild.');
+        });
+      }
+      await _loadGuildData();
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) setState(() => _error = e.message ?? e.code);
+    } catch (_) {
+      if (mounted) setState(() => _error = _t('Guildista poistuminen epäonnistui.', 'Could not leave Guild.'));
+    } finally {
+      if (mounted) setState(() => _leaving = false);
+    }
+  }
+
+  Future<void> _kickMember(Map<String, dynamic> member) async {
+    final uid = member['uid']?.toString();
+    if (uid == null || uid.isEmpty) return;
+    final username = member['username']?.toString() ?? _t('jäsen', 'member');
+    final confirmed = await _confirmAction(
+      title: _t('Poista jäsen?', 'Remove member?'),
+      message: _t(
+        'Haluatko varmasti poistaa käyttäjän $username Guildista? Hänelle tulee 24 tunnin Guild-vaihtorajoitus.',
+        'Remove $username from this Guild? They will receive a 24-hour Guild switching cooldown.',
+      ),
+      confirmText: _t('Poista jäsen', 'Remove member'),
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() {
+      _kicking = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final result = await _functions.httpsCallable('kickGuildMember').call({'targetUid': uid});
+      final data = Map<String, dynamic>.from(result.data as Map);
+      if (mounted) {
+        setState(() {
+          _notice = data['message']?.toString() ??
+              _t('Jäsen poistettiin Guildista.', 'Member removed from Guild.');
+        });
+      }
+      await _loadGuildData();
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) setState(() => _error = e.message ?? e.code);
+    } catch (_) {
+      if (mounted) setState(() => _error = _t('Jäsenen poistaminen epäonnistui.', 'Could not remove member.'));
+    } finally {
+      if (mounted) setState(() => _kicking = false);
+    }
+  }
+
+  Future<void> _transferLeadership(Map<String, dynamic> member) async {
+    final uid = member['uid']?.toString();
+    if (uid == null || uid.isEmpty) return;
+    final username = member['username']?.toString() ?? _t('jäsen', 'member');
+    final confirmed = await _confirmAction(
+      title: _t('Siirrä Guild-johtajuus?', 'Transfer Guild leadership?'),
+      message: _t(
+        'Siirrät johtajuuden käyttäjälle $username. Sinusta tulee tavallinen jäsen. Tätä toimintoa ei voi perua automaattisesti.',
+        'Transfer leadership to $username. You will become a regular member. This action cannot be automatically undone.',
+      ),
+      confirmText: _t('Siirrä johtajuus', 'Transfer leadership'),
+      destructive: false,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() {
+      _transferring = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final result = await _functions.httpsCallable('transferGuildLeadership').call({'targetUid': uid});
+      final data = Map<String, dynamic>.from(result.data as Map);
+      if (mounted) {
+        setState(() {
+          _notice = data['message']?.toString() ??
+              _t('Johtajuus siirrettiin.', 'Leadership transferred.');
+        });
+      }
+      await _loadGuildData();
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) setState(() => _error = e.message ?? e.code);
+    } catch (_) {
+      if (mounted) setState(() => _error = _t('Johtajuuden siirto epäonnistui.', 'Leadership transfer failed.'));
+    } finally {
+      if (mounted) setState(() => _transferring = false);
+    }
+  }
+
+  Future<bool> _confirmAction({
+    required String title,
+    required String message,
+    required String confirmText,
+    required bool destructive,
+  }) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: _card,
+        title: Text(title, style: const TextStyle(color: _text)),
+        content: Text(message, style: const TextStyle(color: _muted, height: 1.4)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(_t('Peruuta', 'Cancel'), style: const TextStyle(color: _muted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: destructive ? _red : _purple,
+              foregroundColor: _background,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(confirmText, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -177,18 +315,15 @@ class _GuildPageState extends State<GuildPage> {
     );
   }
 
-
   Future<void> _copyInviteCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     _showMessage(_t('Kutsukoodi kopioitu!', 'Invite code copied!'));
   }
 
-
   Map<String, dynamic> _asMap(dynamic value) {
     if (value is Map) return Map<String, dynamic>.from(value);
     return <String, dynamic>{};
   }
-
 
   List<Map<String, dynamic>> _membersFromData() {
     final raw = _guildData?['members'];
@@ -197,7 +332,6 @@ class _GuildPageState extends State<GuildPage> {
     }
     return <Map<String, dynamic>>[];
   }
-
 
   String _dateText(dynamic value) {
     DateTime? date;
@@ -211,6 +345,9 @@ class _GuildPageState extends State<GuildPage> {
     return '${local.day}.${local.month}.${local.year} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
   }
 
+  bool get _isInGuild => _guildData?['inGuild'] == true;
+  bool get _isLeader => _guildData?['currentUserRole']?.toString() == 'leader';
+  bool get _busy => _creating || _joining || _leaving || _kicking || _transferring;
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +361,7 @@ class _GuildPageState extends State<GuildPage> {
         actions: [
           IconButton(
             tooltip: _t('Päivitä', 'Refresh'),
-            onPressed: _loading ? null : _loadGuildData,
+            onPressed: _loading || _busy ? null : _loadGuildData,
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -252,15 +389,11 @@ class _GuildPageState extends State<GuildPage> {
                     const SizedBox(height: 16),
                     if (_isInGuild) _guildDetails() else _joinCreatePanel(),
                   ],
-                ),
               ),
+            ),
       ),
     );
   }
-
-
-  bool get _isInGuild => _guildData?['inGuild'] == true;
-
 
   Widget _headerCard() {
     return Container(
@@ -297,7 +430,6 @@ class _GuildPageState extends State<GuildPage> {
     );
   }
 
-
   Widget _messageCard(String message, {required bool success}) {
     final color = success ? _green : _red;
     return Container(
@@ -318,7 +450,6 @@ class _GuildPageState extends State<GuildPage> {
     );
   }
 
-
   Widget _joinCreatePanel() {
     return Column(
       children: [
@@ -338,7 +469,7 @@ class _GuildPageState extends State<GuildPage> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _creating || _joining ? null : _createGuild,
+                onPressed: _busy ? null : _createGuild,
                 style: ElevatedButton.styleFrom(backgroundColor: _purple, foregroundColor: _background, padding: const EdgeInsets.symmetric(vertical: 14)),
                 icon: _creating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _background)) : const Icon(Icons.rocket_launch_rounded),
                 label: Text(_creating ? _t('Luodaan…', 'Creating…') : _t('Luo Guild', 'Create Guild'), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -364,7 +495,7 @@ class _GuildPageState extends State<GuildPage> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: _joining || _creating ? null : _joinGuild,
+                onPressed: _busy ? null : _joinGuild,
                 style: OutlinedButton.styleFrom(foregroundColor: _pink, side: const BorderSide(color: _pink), padding: const EdgeInsets.symmetric(vertical: 14)),
                 icon: _joining ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _pink)) : const Icon(Icons.group_add_rounded),
                 label: Text(_joining ? _t('Liitytään…', 'Joining…') : _t('Liity Guildiin', 'Join Guild'), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -375,7 +506,6 @@ class _GuildPageState extends State<GuildPage> {
       ],
     );
   }
-
 
   InputDecoration _inputDecoration(String label) {
     return InputDecoration(
@@ -389,7 +519,6 @@ class _GuildPageState extends State<GuildPage> {
       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _purple, width: 1.6)),
     );
   }
-
 
   Widget _guildDetails() {
     final guild = _asMap(_guildData?['guild']);
@@ -446,10 +575,47 @@ class _GuildPageState extends State<GuildPage> {
               ? [Text(_t('Jäsenlistaa ei löytynyt.', 'No member list found.'), style: const TextStyle(color: _muted))]
               : members.map(_memberRow).toList(),
         ),
+        const SizedBox(height: 14),
+        if (_isLeader) _leaderControls(members),
+        if (!_isLeader) _leaveGuildCard(),
       ],
     );
   }
 
+  Widget _leaderControls(List<Map<String, dynamic>> members) {
+    final candidates = members.where((m) => m['role']?.toString() != 'leader' && (m['uid']?.toString().isNotEmpty ?? false)).toList();
+    return _sectionCard(
+      icon: Icons.admin_panel_settings_rounded,
+      title: _t('Johtajan hallinta', 'Leader controls'),
+      subtitle: _t('Hallinnoi Guildin jäseniä ja johtajuutta.', 'Manage Guild members and leadership.'),
+      children: [
+        if (candidates.isEmpty)
+          Text(_t('Guildissa ei ole muita jäseniä, joille toimintoja voisi tehdä.', 'There are no other members to manage yet.'), style: const TextStyle(color: _muted)),
+        if (candidates.isNotEmpty) ...[
+          Text(_t('Jäsenkohtaiset hallintatoiminnot löytyvät jäsenlistasta.', 'Member management actions are available on each member row.'), style: const TextStyle(color: _muted, height: 1.4)),
+        ],
+      ],
+    );
+  }
+
+  Widget _leaveGuildCard() {
+    return _sectionCard(
+      icon: Icons.logout_rounded,
+      title: _t('Guild-jäsenyys', 'Guild membership'),
+      subtitle: _t('Voit poistua Guildista milloin tahansa.', 'You can leave your Guild at any time.'),
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _busy ? null : _leaveGuild,
+            style: OutlinedButton.styleFrom(foregroundColor: _red, side: const BorderSide(color: _red), padding: const EdgeInsets.symmetric(vertical: 13)),
+            icon: _leaving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _red)) : const Icon(Icons.exit_to_app_rounded),
+            label: Text(_leaving ? _t('Poistutaan…', 'Leaving…') : _t('Poistu Guildista', 'Leave Guild')),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _inviteCodeRow(String code) {
     return Container(
@@ -463,7 +629,6 @@ class _GuildPageState extends State<GuildPage> {
       ]),
     );
   }
-
 
   Widget _statTile(IconData icon, String value, String label, Color color) {
     return Container(
@@ -479,8 +644,8 @@ class _GuildPageState extends State<GuildPage> {
     );
   }
 
-
   Widget _memberRow(Map<String, dynamic> member) {
+    final uid = member['uid']?.toString() ?? '';
     final username = member['username']?.toString() ?? _t('Tuntematon jäsen', 'Unknown member');
     final role = member['role']?.toString() ?? 'member';
     final isActive = member['active'] == true;
@@ -488,31 +653,52 @@ class _GuildPageState extends State<GuildPage> {
     final lastActive = _dateText(member['lastActiveAt']);
     final isLeader = role == 'leader';
     final color = isLeader ? _gold : (isActive ? _green : _muted);
+    final canManage = _isLeader && !isLeader && uid.isNotEmpty;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(12)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CircleAvatar(backgroundColor: color.withValues(alpha: 0.18), child: Icon(isLeader ? Icons.workspace_premium_rounded : Icons.person_rounded, color: color)),
-        const SizedBox(width: 10),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(username, style: const TextStyle(color: _text, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(isLeader ? _t('Guild-johtaja', 'Guild Leader') : _t('Jäsen', 'Member'), style: TextStyle(color: isLeader ? _gold : _muted, fontSize: 12)),
-          const SizedBox(height: 5),
-          Text(_t('Liittynyt: $joined', 'Joined: $joined'), style: const TextStyle(color: _muted, fontSize: 11)),
-          Text(_t('Viimeksi aktiivinen: $lastActive', 'Last active: $lastActive'), style: const TextStyle(color: _muted, fontSize: 11)),
-        ])),
-        const SizedBox(width: 6),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.circle, size: 10, color: isActive ? _green : _muted),
-          const SizedBox(height: 3),
-          Text(isActive ? _t('Aktiivinen', 'Active') : _t('Poissa', 'Inactive'), style: TextStyle(color: isActive ? _green : _muted, fontSize: 10)),
+      child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          CircleAvatar(backgroundColor: color.withValues(alpha: 0.18), child: Icon(isLeader ? Icons.workspace_premium_rounded : Icons.person_rounded, color: color)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(username, style: const TextStyle(color: _text, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 3),
+            Text(isLeader ? _t('Guild-johtaja', 'Guild Leader') : _t('Jäsen', 'Member'), style: TextStyle(color: isLeader ? _gold : _muted, fontSize: 12)),
+            const SizedBox(height: 5),
+            Text(_t('Liittynyt: $joined', 'Joined: $joined'), style: const TextStyle(color: _muted, fontSize: 11)),
+            Text(_t('Viimeksi aktiivinen: $lastActive', 'Last active: $lastActive'), style: const TextStyle(color: _muted, fontSize: 11)),
+          ])),
+          const SizedBox(width: 6),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.circle, size: 10, color: isActive ? _green : _muted),
+            const SizedBox(height: 3),
+            Text(isActive ? _t('Aktiivinen', 'Active') : _t('Poissa', 'Inactive'), style: TextStyle(color: isActive ? _green : _muted, fontSize: 10)),
+          ]),
         ]),
+        if (canManage) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(
+              onPressed: _busy ? null : () => _transferLeadership(member),
+              icon: const Icon(Icons.workspace_premium_rounded, size: 17),
+              label: Text(_t('Siirrä johtajuus', 'Transfer leader')),
+              style: OutlinedButton.styleFrom(foregroundColor: _gold, side: BorderSide(color: _gold.withValues(alpha: 0.65))),
+            )),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: _busy ? null : () => _kickMember(member),
+              icon: const Icon(Icons.person_remove_alt_1_rounded, size: 17),
+              label: Text(_t('Poista jäsen', 'Remove member')),
+              style: OutlinedButton.styleFrom(foregroundColor: _red, side: BorderSide(color: _red.withValues(alpha: 0.65))),
+            )),
+          ]),
+        ],
       ]),
     );
   }
-
 
   Widget _pill(String text, Color color) {
     return Container(
@@ -522,13 +708,12 @@ class _GuildPageState extends State<GuildPage> {
     );
   }
 
-
-  Widget _sectionCard({required IconData icon, required String title, required String subtitle, required List<Widget> children})  {
+  Widget _sectionCard({required IconData icon, required String title, required String subtitle, required List<Widget> children}) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(18), border: Border.all(color: _purple.withValues(alpha: 0.22))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Icon(icon, color: _purple), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(color: _text, fontWeight: FontWeight.bold, fontSize: 16))) ]),
+        Row(children: [Icon(icon, color: _purple), const SizedBox(width: 8), Expanded(child: Text(title, style: const TextStyle(color: _text, fontWeight: FontWeight.bold, fontSize: 16)))]),
         const SizedBox(height: 4),
         Text(subtitle, style: const TextStyle(color: _muted, fontSize: 12)),
         const SizedBox(height: 14),
