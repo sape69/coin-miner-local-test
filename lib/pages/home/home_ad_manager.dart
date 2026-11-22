@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,21 +9,10 @@ class HomeAdManager extends ChangeNotifier {
   // ============================================================
   // 🐱 STELLURIINI - HOME AD MANAGER
   // ============================================================
-  //
-  // TEST MODE
-  //
-  // Käytetään Googlen virallista Rewarded Test Ad Unit ID:tä
-  // sekä Mining Startiin että Power Boostiin.
-  //
-  // ============================================================
 
   // ============================================================
   // REAL ADMOB IDS
   // ============================================================
-  //
-  // Säilytetään myöhempää käyttöönottoa varten.
-  // Näitä EI käytetä testitilassa.
-  //
 
   static const String miningRewardedAdUnitId =
       'ca-app-pub-1131012057145658/6674097787';
@@ -65,7 +55,6 @@ class HomeAdManager extends ChangeNotifier {
 
   final void Function(String purpose)? onAdDismissed;
 
-  // Säilytetään yleinen callback-yhteensopivuus.
   void Function(String purpose)? onRewarded;
 
   // ============================================================
@@ -158,13 +147,7 @@ class HomeAdManager extends ChangeNotifier {
 
       await _updatePrivacyOptionsStatus();
 
-      debugPrint(
-        '🐱 AdMob initialized.',
-      );
-
-      debugPrint(
-        '🐱 Test Rewarded Ads enabled.',
-      );
+      debugPrint('🐱 AdMob initialized.');
     } catch (error) {
       debugPrint(
         '🐱 AdMob initialization error: $error',
@@ -242,9 +225,15 @@ class HomeAdManager extends ChangeNotifier {
   String _rewardedAdUnitIdForPurpose(
     String purpose,
   ) {
-    // Testitilassa molemmat käyttävät Googlen virallista
-    // Rewarded Test Ad Unit ID:tä.
-    return testRewardedAdUnitId;
+    if (purpose == miningStartPurpose) {
+      return miningRewardedAdUnitId;
+    }
+
+    if (purpose == powerBoostPurpose) {
+      return powerBoostRewardedAdUnitId;
+    }
+
+    return miningRewardedAdUnitId;
   }
 
   // ============================================================
@@ -261,8 +250,7 @@ class HomeAdManager extends ChangeNotifier {
     final uid = _uid;
 
     if (uid == null || uid.isEmpty) {
-      _lastError =
-          'User is not authenticated.';
+      _lastError = 'User is not authenticated.';
 
       _safeNotify();
 
@@ -276,8 +264,7 @@ class HomeAdManager extends ChangeNotifier {
 
     if (purpose != miningStartPurpose &&
         purpose != powerBoostPurpose) {
-      _lastError =
-          'Invalid Rewarded Ad purpose.';
+      _lastError = 'Invalid Rewarded Ad purpose.';
 
       _safeNotify();
 
@@ -314,12 +301,10 @@ class HomeAdManager extends ChangeNotifier {
     _safeNotify();
 
     final adUnitId =
-        _rewardedAdUnitIdForPurpose(
-      purpose,
-    );
+        _rewardedAdUnitIdForPurpose(purpose);
 
     debugPrint(
-      '🐱 Loading TEST Rewarded Ad.',
+      '🐱 Loading production Rewarded Ad.',
     );
 
     debugPrint(
@@ -327,7 +312,7 @@ class HomeAdManager extends ChangeNotifier {
     );
 
     debugPrint(
-      '🐱 Test Ad Unit ID: $adUnitId',
+      '🐱 Production Ad Unit ID: $adUnitId',
     );
 
     try {
@@ -337,15 +322,11 @@ class HomeAdManager extends ChangeNotifier {
         rewardedAdLoadCallback:
             RewardedAdLoadCallback(
           onAdLoaded:
-              (
-                RewardedAd ad,
-              ) {
+              (RewardedAd ad) {
             if (_disposed) {
               ad.dispose();
 
-              _loadingPurposes.remove(
-                purpose,
-              );
+              _loadingPurposes.remove(purpose);
 
               return;
             }
@@ -358,9 +339,7 @@ class HomeAdManager extends ChangeNotifier {
 
             _isLoading = false;
 
-            _loadingPurposes.remove(
-              purpose,
-            );
+            _loadingPurposes.remove(purpose);
 
             _lastError = null;
 
@@ -375,9 +354,7 @@ class HomeAdManager extends ChangeNotifier {
             _safeNotify();
           },
           onAdFailedToLoad:
-              (
-                LoadAdError error,
-              ) {
+              (LoadAdError error) {
             _rewardedAd?.dispose();
 
             _rewardedAd = null;
@@ -386,9 +363,7 @@ class HomeAdManager extends ChangeNotifier {
 
             _isLoading = false;
 
-            _loadingPurposes.remove(
-              purpose,
-            );
+            _loadingPurposes.remove(purpose);
 
             _lastError = error.message;
 
@@ -483,9 +458,7 @@ class HomeAdManager extends ChangeNotifier {
       );
 
       unawaited(
-        loadRewardedAd(
-          purpose,
-        ),
+        loadRewardedAd(purpose),
       );
 
       return false;
@@ -497,27 +470,13 @@ class HomeAdManager extends ChangeNotifier {
 
     _isShowing = true;
 
-    _showingPurposes.add(
-      purpose,
-    );
+    _showingPurposes.add(purpose);
 
     _safeNotify();
 
     bool rewardEarned = false;
 
-    final completer =
-        Completer<bool>();
-
-    // ==========================================================
-    // SSV
-    // ==========================================================
-    //
-    // google_mobile_ads 6.0.0:n nykyisessä API:ssa RewardedAd-
-    // oliolla ei ole setServerSideVerificationOptions()-metodia.
-    //
-    // Siksi sitä ei kutsuta täällä.
-    //
-    // ==========================================================
+    final completer = Completer<bool>();
 
     debugPrint(
       '🐱 Rewarded Ad purpose: $purpose',
@@ -534,9 +493,7 @@ class HomeAdManager extends ChangeNotifier {
     ad.fullScreenContentCallback =
         FullScreenContentCallback(
       onAdShowedFullScreenContent:
-          (
-            RewardedAd ad,
-          ) {
+          (RewardedAd ad) {
         debugPrint(
           '🐱 Rewarded Ad shown.',
         );
@@ -546,9 +503,7 @@ class HomeAdManager extends ChangeNotifier {
         );
       },
       onAdDismissedFullScreenContent:
-          (
-            RewardedAd ad,
-          ) {
+          (RewardedAd ad) {
         debugPrint(
           '🐱 Rewarded Ad dismissed.',
         );
@@ -561,9 +516,7 @@ class HomeAdManager extends ChangeNotifier {
           completer,
         );
 
-        _notifyAdDismissed(
-          purpose,
-        );
+        _notifyAdDismissed(purpose);
       },
       onAdFailedToShowFullScreenContent:
           (
@@ -592,25 +545,19 @@ class HomeAdManager extends ChangeNotifier {
         );
       },
       onAdImpression:
-          (
-            RewardedAd ad,
-          ) {
+          (RewardedAd ad) {
         debugPrint(
           '🐱 Rewarded Ad impression.',
         );
       },
       onAdClicked:
-          (
-            RewardedAd ad,
-          ) {
+          (RewardedAd ad) {
         debugPrint(
           '🐱 Rewarded Ad clicked.',
         );
       },
       onAdWillDismissFullScreenContent:
-          (
-            RewardedAd ad,
-          ) {
+          (RewardedAd ad) {
         debugPrint(
           '🐱 Rewarded Ad will dismiss.',
         );
@@ -646,9 +593,7 @@ class HomeAdManager extends ChangeNotifier {
             '🐱 Reward type: ${reward.type}',
           );
 
-          _notifyReward(
-            purpose,
-          );
+          _notifyReward(purpose);
         },
       );
     } catch (error) {
@@ -684,9 +629,7 @@ class HomeAdManager extends ChangeNotifier {
         onPowerBoostReward?.call();
       }
 
-      onRewarded?.call(
-        purpose,
-      );
+      onRewarded?.call(purpose);
     } catch (error) {
       debugPrint(
         '🐱 Reward callback error: $error',
@@ -744,9 +687,7 @@ class HomeAdManager extends ChangeNotifier {
     String purpose,
   ) {
     try {
-      onAdDismissed?.call(
-        purpose,
-      );
+      onAdDismissed?.call(purpose);
     } catch (error) {
       debugPrint(
         '🐱 onAdDismissed callback error: $error',
@@ -769,21 +710,15 @@ class HomeAdManager extends ChangeNotifier {
 
     _isShowing = false;
 
-    _showingPurposes.remove(
-      purpose,
-    );
+    _showingPurposes.remove(purpose);
 
     _safeNotify();
 
     unawaited(
-      loadRewardedAd(
-        purpose,
-      ),
+      loadRewardedAd(purpose),
     );
 
-    completer.complete(
-      rewardEarned,
-    );
+    completer.complete(rewardEarned);
   }
 
   // ============================================================
@@ -802,9 +737,7 @@ class HomeAdManager extends ChangeNotifier {
       return;
     }
 
-    await loadRewardedAd(
-      purpose,
-    );
+    await loadRewardedAd(purpose);
   }
 
   // ============================================================
@@ -818,12 +751,8 @@ class HomeAdManager extends ChangeNotifier {
 
     await Future.wait(
       <Future<void>>[
-        preload(
-          miningStartPurpose,
-        ),
-        preload(
-          powerBoostPurpose,
-        ),
+        preload(miningStartPurpose),
+        preload(powerBoostPurpose),
       ],
     );
   }
@@ -833,15 +762,11 @@ class HomeAdManager extends ChangeNotifier {
   // ============================================================
 
   Future<bool> showMiningStartAd() {
-    return showRewardedAd(
-      miningStartPurpose,
-    );
+    return showRewardedAd(miningStartPurpose);
   }
 
   Future<bool> showPowerBoostAd() {
-    return showRewardedAd(
-      powerBoostPurpose,
-    );
+    return showRewardedAd(powerBoostPurpose);
   }
 
   // ============================================================
