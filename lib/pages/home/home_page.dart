@@ -399,29 +399,33 @@ class _HomePageState extends State<HomePage>
   // ============================================================
 
   Future<void> _initialize() async {
-    // Render the Home page immediately. Optional network/device work happens
-    // in the background so it does not hold the initial loading screen.
-    if (mounted) {
-      setState(() {
-        _loading = false;
-      });
+    // Fetch the current mining state before showing Home. This prevents
+    // the page from briefly displaying stale mining timers and balances.
+    await _loadMiningStatus();
+
+    if (!mounted) {
+      return;
     }
+
+    // Show Home only after the mining status request has finished.
+    setState(() {
+      _loading = false;
+    });
 
     _startRefreshTimer();
 
-    // These tasks update the page when their results are ready.
-    // They are deliberately not awaited during startup.
+    // Non-critical information can still be loaded in the background.
     unawaited(_loadAppVersion());
     unawaited(_loadUsername());
-    unawaited(_loadMiningStatus());
 
     // Ask for notification permission and check updates after the first frame.
-    if (mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_miningNotificationService.requestPermission());
-        unawaited(_checkForAppUpdate());
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_miningNotificationService.requestPermission());
+      unawaited(_checkForAppUpdate());
+    });
   }
 
 
