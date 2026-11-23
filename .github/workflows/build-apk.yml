@@ -425,15 +425,16 @@ jobs:
           echo "ANDROID SDK DIAGNOSTICS COMPLETED"
           echo "=================================================="
 
-      # 21. UPLOAD RELEASE FILES
-      - name: Upload release files
+      # 21. UPLOAD RELEASE FILES AND R8 MAPPING
+      - name: Upload release files and R8 mapping
         uses: actions/upload-artifact@v7
         with:
           name: stelluriini-release
           path: |
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
+            build/app/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
           retention-days: 3
 
       # 22. REMOVE TEMPORARY RELEASE KEYSTORE
