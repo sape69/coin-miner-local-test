@@ -6,48 +6,33 @@ import 'package:url_launcher/url_launcher.dart';
 // 🐱 STELLURIINI - APP UPDATE SERVICE
 // ============================================================
 //
-// Tarkistaa, onko Stelluriinista uudempi versio saatavilla.
-//
 // Firestore:
 //   Collection: app_config
 //   Document:   latestVersion
 //
-// Kentät:
-//   version:     "1.0.4"
-//   buildNumber: 5
-//   updateUrl:   "https://play.google.com/store/apps/details?id=com.stelluriini.app"
+// Fields:
+//   version:       "1.0.5"
+//   buildNumber:   6
+//   minimumVersion:"1.0.0"
+//   forceUpdate:   false
+//   updateUrl:     Google Play URL
 //
-// Sovellus ei päivitä itseään.
-// Google Play hoitaa varsinaisen päivityksen.
+// minimumVersion = oldest supported app version.
+// forceUpdate=true makes updating mandatory for users below it.
 //
 // ============================================================
 
 class AppUpdateService {
   AppUpdateService._();
 
-  static final AppUpdateService instance =
-      AppUpdateService._();
+  static final AppUpdateService instance = AppUpdateService._();
 
-  // ------------------------------------------------------------
-  // FIRESTORE
-  // ------------------------------------------------------------
-
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
-
-  // ------------------------------------------------------------
-  // GOOGLE PLAY
-  // ------------------------------------------------------------
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   static const String defaultUpdateUrl =
       'https://play.google.com/store/apps/details?id=com.stelluriini.app';
 
-  // ------------------------------------------------------------
-  // FIRESTORE PATH
-  // ------------------------------------------------------------
-
   static const String _collectionName = 'app_config';
-
   static const String _documentName = 'latestVersion';
 
   // ============================================================
@@ -56,120 +41,66 @@ class AppUpdateService {
 
   Future<AppUpdateInfo?> checkForUpdate() async {
     try {
-      // ----------------------------------------------------------
-      // Get currently installed app version.
-      // ----------------------------------------------------------
+      final PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
-      final PackageInfo packageInfo =
-          await PackageInfo.fromPlatform();
-
-      final String currentVersion =
-          packageInfo.version.trim();
-
+      final String currentVersion = packageInfo.version.trim();
       final int currentBuild =
-          int.tryParse(
-                packageInfo.buildNumber.trim(),
-              ) ??
-              0;
+          int.tryParse(packageInfo.buildNumber.trim()) ?? 0;
 
       if (currentVersion.isEmpty) {
         return null;
       }
 
-      // ----------------------------------------------------------
-      // Read the latest version from Firestore.
-      //
-      // Source.server is intentional here.
-      //
-      // We want the update check to use the current server
-      // value rather than an old cached value.
-      // ----------------------------------------------------------
-
       final DocumentSnapshot<Map<String, dynamic>> snapshot =
           await _firestore
               .collection(_collectionName)
               .doc(_documentName)
-              .get(
-                const GetOptions(
-                  source: Source.server,
-                ),
-              );
+              .get(const GetOptions(source: Source.server));
 
       if (!snapshot.exists) {
-        // No update configuration exists yet.
         return null;
       }
 
-      final Map<String, dynamic>? data =
-          snapshot.data();
-
+      final Map<String, dynamic>? data = snapshot.data();
       if (data == null) {
         return null;
       }
 
-      // ----------------------------------------------------------
-      // Latest version.
-      // ----------------------------------------------------------
-
-      final String latestVersion =
-          data['version']?.toString().trim() ?? '';
-
+      final String latestVersion = data['version']?.toString().trim() ?? '';
       if (latestVersion.isEmpty) {
         return null;
       }
 
-      // ----------------------------------------------------------
-      // Latest build number.
-      //
-      // Build number is optional.
-      // If it does not exist, version number alone is used.
-      // ----------------------------------------------------------
+      final int latestBuild = _parseInt(data['buildNumber']) ?? 0;
 
-      final int latestBuild =
-          _parseInt(data['buildNumber']) ?? 0;
-
-      // ----------------------------------------------------------
-      // Google Play update URL.
-      // ----------------------------------------------------------
+      final String minimumVersion =
+          data['minimumVersion']?.toString().trim() ?? '';
+      final bool forceUpdate = data['forceUpdate'] == true;
 
       final String firestoreUpdateUrl =
           data['updateUrl']?.toString().trim() ?? '';
+      final String updateUrl = firestoreUpdateUrl.isNotEmpty
+          ? firestoreUpdateUrl
+          : defaultUpdateUrl;
 
-      final String updateUrl =
-          firestoreUpdateUrl.isNotEmpty
-              ? firestoreUpdateUrl
-              : defaultUpdateUrl;
+      final bool belowMinimumVersion = minimumVersion.isNotEmpty &&
+          compareVersions(currentVersion, minimumVersion) < 0;
 
-      // ----------------------------------------------------------
-      // Compare version + build.
-      // ----------------------------------------------------------
+      final bool isMandatoryUpdate = forceUpdate && belowMinimumVersion;
 
       final int versionComparison =
-          compareVersions(
-        currentVersion,
-        latestVersion,
-      );
+          compareVersions(currentVersion, latestVersion);
 
       final bool updateAvailable;
-
       if (versionComparison < 0) {
-        // Example:
-        // 1.0.3 -> 1.0.4
         updateAvailable = true;
       } else if (versionComparison > 0) {
-        // Installed version is newer than the configured
-        // version. Do not show an update.
         updateAvailable = false;
       } else {
-        // Same version number.
-        //
-        // Build number can still be newer.
-        updateAvailable =
-            latestBuild > 0 &&
-            latestBuild > currentBuild;
+        updateAvailable = latestBuild > 0 && latestBuild > currentBuild;
       }
 
-      if (!updateAvailable) {
+      if (!updateAvailable && !isMandatoryUpdate) {
         return null;
       }
 
@@ -178,16 +109,12 @@ class AppUpdateService {
         currentBuildNumber: currentBuild,
         latestVersion: latestVersion,
         latestBuildNumber: latestBuild,
+        minimumVersion: minimumVersion,
+        isMandatory: isMandatoryUpdate,
         updateUrl: updateUrl,
       );
     } catch (_) {
-      // ----------------------------------------------------------
-      // Update checking must NEVER prevent the app from starting.
-      //
-      // If Firestore is unavailable, the user simply continues
-      // using Stelluriini normally.
-      // ----------------------------------------------------------
-
+      // Update check must never block app startup.
       return null;
     }
   }
@@ -196,14 +123,10 @@ class AppUpdateService {
   // OPEN GOOGLE PLAY
   // ============================================================
 
-  Future<bool> openUpdateUrl(
-    String updateUrl,
-  ) async {
-    final Uri? uri = Uri.tryParse(
-      updateUrl.trim(),
-    );
+  Future<bool> openUpdateUrl(String updateUrl) async {
+    final Uri? uri = Uri.tryParse(updateUrl.trim());
 
-    if (uri == null) {
+    if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) {
       return false;
     }
 
@@ -211,40 +134,21 @@ class AppUpdateService {
       return false;
     }
 
-    return launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   // ============================================================
   // VERSION COMPARISON
   // ============================================================
-  //
-  // Examples:
-  //
-  // 1.0.3 < 1.0.4
-  // 1.0.9 < 1.0.10
-  // 1.1.0 > 1.0.9
-  // 2.0.0 > 1.9.9
-  //
+
   // Returns:
-  //
   // -1 = first version is older
   //  0 = versions are equal
   //  1 = first version is newer
-  //
-  // ============================================================
 
-  static int compareVersions(
-    String first,
-    String second,
-  ) {
-    final List<int> firstParts =
-        _versionParts(first);
-
-    final List<int> secondParts =
-        _versionParts(second);
+  static int compareVersions(String first, String second) {
+    final List<int> firstParts = _versionParts(first);
+    final List<int> secondParts = _versionParts(second);
 
     final int length =
         firstParts.length > secondParts.length
@@ -252,20 +156,12 @@ class AppUpdateService {
             : secondParts.length;
 
     for (int i = 0; i < length; i++) {
-      final int firstValue =
-          i < firstParts.length
-              ? firstParts[i]
-              : 0;
-
-      final int secondValue =
-          i < secondParts.length
-              ? secondParts[i]
-              : 0;
+      final int firstValue = i < firstParts.length ? firstParts[i] : 0;
+      final int secondValue = i < secondParts.length ? secondParts[i] : 0;
 
       if (firstValue < secondValue) {
         return -1;
       }
-
       if (firstValue > secondValue) {
         return 1;
       }
@@ -278,11 +174,8 @@ class AppUpdateService {
   // VERSION PARTS
   // ============================================================
 
-  static List<int> _versionParts(
-    String version,
-  ) {
-    final String cleaned =
-        version.trim().split('+').first;
+  static List<int> _versionParts(String version) {
+    final String cleaned = version.trim().split('+').first;
 
     if (cleaned.isEmpty) {
       return const <int>[0];
@@ -290,10 +183,7 @@ class AppUpdateService {
 
     return cleaned
         .split('.')
-        .map(
-          (String part) =>
-              int.tryParse(part.trim()) ?? 0,
-        )
+        .map((String part) => int.tryParse(part.trim()) ?? 0)
         .toList();
   }
 
@@ -301,9 +191,7 @@ class AppUpdateService {
   // INTEGER PARSER
   // ============================================================
 
-  static int? _parseInt(
-    dynamic value,
-  ) {
+  static int? _parseInt(dynamic value) {
     if (value == null) {
       return null;
     }
@@ -317,9 +205,7 @@ class AppUpdateService {
     }
 
     if (value is String) {
-      return int.tryParse(
-        value.trim(),
-      );
+      return int.tryParse(value.trim());
     }
 
     return null;
@@ -337,6 +223,9 @@ class AppUpdateInfo {
   final String latestVersion;
   final int latestBuildNumber;
 
+  final String minimumVersion;
+  final bool isMandatory;
+
   final String updateUrl;
 
   const AppUpdateInfo({
@@ -344,6 +233,8 @@ class AppUpdateInfo {
     required this.currentBuildNumber,
     required this.latestVersion,
     required this.latestBuildNumber,
+    required this.minimumVersion,
+    required this.isMandatory,
     required this.updateUrl,
   });
 }
