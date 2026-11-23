@@ -122,6 +122,16 @@ class _TransactionHistoryPageState
   }
 
   // ==========================================================
+  // REFERRAL REWARD TRANSACTION
+  // ==========================================================
+
+  bool _isReferralTransaction(
+    String type,
+  ) {
+    return type == 'referral_reward';
+  }
+
+  // ==========================================================
   // TRANSACTION AMOUNT VALUE
   // ==========================================================
 
@@ -248,7 +258,8 @@ class _TransactionHistoryPageState
 
           if (!_isHashRateTransaction(type) &&
               !_isMiningTransaction(type) &&
-              !_isAchievementTransaction(type)) {
+              !_isAchievementTransaction(type) &&
+              !_isReferralTransaction(type)) {
             continue;
           }
 
@@ -389,6 +400,9 @@ class _TransactionHistoryPageState
       case 'achievement_reward':
         return Icons.emoji_events_rounded;
 
+      case 'referral_reward':
+        return Icons.people_alt_rounded;
+
       case 'mining':
       case 'mining_reward':
       case 'claim_mining':
@@ -416,6 +430,9 @@ class _TransactionHistoryPageState
 
       case 'achievement_reward':
         return goldAccentColor;
+
+      case 'referral_reward':
+        return const Color(0xFF69E6B0);
 
       case 'mining':
       case 'mining_reward':
@@ -456,6 +473,31 @@ class _TransactionHistoryPageState
       }
 
       return _t('stlTransaction');
+    }
+
+    // --------------------------------------------------------
+    // REFERRAL REWARD
+    // --------------------------------------------------------
+
+    if (_isReferralTransaction(type)) {
+      switch (widget.languageCode.toLowerCase()) {
+        case 'fi':
+          return 'Suosituspalkkio';
+        case 'de':
+          return 'Empfehlungsbonus';
+        case 'es':
+          return 'Recompensa por referido';
+        case 'fr':
+          return 'Récompense de parrainage';
+        case 'zh':
+          return '推荐奖励';
+        case 'vi':
+          return 'Thưởng giới thiệu';
+        case 'ja':
+          return '紹介報酬';
+        default:
+          return 'Referral Reward';
+      }
     }
 
     // --------------------------------------------------------
@@ -515,6 +557,31 @@ class _TransactionHistoryPageState
       }
 
       return _t('historyRecorded');
+    }
+
+    // --------------------------------------------------------
+    // REFERRAL REWARD
+    // --------------------------------------------------------
+
+    if (_isReferralTransaction(type)) {
+      switch (widget.languageCode.toLowerCase()) {
+        case 'fi':
+          return 'STL-palkkio kutsumastasi käyttäjästä';
+        case 'de':
+          return 'STL-Bonus von deinem geworbenen Nutzer';
+        case 'es':
+          return 'Recompensa STL de tu referido';
+        case 'fr':
+          return 'Récompense STL de votre filleul';
+        case 'zh':
+          return '来自推荐用户的 STL 奖励';
+        case 'vi':
+          return 'Phần thưởng STL từ người được giới thiệu';
+        case 'ja':
+          return '紹介ユーザーからの STL 報酬';
+        default:
+          return 'STL reward from your referral';
+      }
     }
 
     // --------------------------------------------------------
@@ -589,6 +656,36 @@ class _TransactionHistoryPageState
                     Colors.white.withValues(
                   alpha: 0.50,
                 ),
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // --------------------------------------------------------
+    // REFERRAL REWARD BALANCE
+    // --------------------------------------------------------
+
+    if (_isReferralTransaction(type)) {
+      return Row(
+        children: [
+          Icon(
+            Icons.people_alt_rounded,
+            size: 12,
+            color: const Color(0xFF69E6B0).withValues(alpha: 0.60),
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              _tWithParams(
+                'transactionBalance',
+                {'balance': balanceText},
+              ),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.50),
                 fontSize: 11,
               ),
             ),
@@ -929,12 +1026,11 @@ class _TransactionHistoryPageState
               const SizedBox(height: 8),
 
               Icon(
-                _isAchievementTransaction(
-                  type,
-                )
-                    ? Icons
-                        .emoji_events_rounded
-                    : Icons.pets_rounded,
+                _isReferralTransaction(type)
+                    ? Icons.people_alt_rounded
+                    : _isAchievementTransaction(type)
+                        ? Icons.emoji_events_rounded
+                        : Icons.pets_rounded,
                 size: 14,
                 color:
                     pinkAccentColor
