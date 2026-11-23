@@ -76,7 +76,7 @@ class HomeAdManager extends ChangeNotifier {
 
   bool isReadyFor(String purpose) => _rewardedAds.containsKey(purpose);
 
-  String? _uid => FirebaseAuth.instance.currentUser?.uid;
+  String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
   // ============================================================
   // INITIALIZATION
