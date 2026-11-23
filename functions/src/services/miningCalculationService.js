@@ -7,21 +7,10 @@
 //
 // Louhintajaksojen laskenta ja apufunktiot.
 //
-// Vastuu:
-// - Mining-ajan tarkistus
-// - Hash Raten validointi
-// - Power Boost -historian lukeminen
-// - Power Boost -aikojen yhdistäminen
-// - Louhintajakson tuoton laskenta
-// - Lunastamattoman louhinnan laskenta
-//
-// Halving:
-// - Uusi louhintajakso käyttää tallennettua kerrointa.
-// - Vanha jakso ilman kerrointa käyttää arvoa 1.
-// - Sama kerroin vaikuttaa myös Power Boostiin.
-//
-// Tämä tiedosto ei muuta käyttäjän saldoa.
-// Se ei käynnistä eikä päätä louhintajaksoa.
+// Guild bonus:
+// - Hyväksyy Guild-bonuksella korotetun Hash Raten.
+// - Maksimiraja lasketaan Guild-configista.
+// - Ei muuta vanhojen louhintajaksojen laskentaa.
 //
 // ============================================================
 
@@ -32,6 +21,10 @@ const {
   AD_HASH_RATE_BONUS,
   MAX_ADS_PER_DAY,
 } = require("../config/miningConfig");
+
+const {
+  GUILD_BONUS_TIERS,
+} = require("../config/guildConfig");
 
 const {
   getHistoryCollection,
@@ -49,6 +42,40 @@ const {
   positive,
   timestampMs,
 } = require("../utils/valueUtils");
+
+
+// ============================================================
+// 🛡️ MAXIMUM GUILD BONUS
+// ============================================================
+
+function getMaximumGuildBonusMultiplier() {
+  const maximumBonusPercent = Array.isArray(
+    GUILD_BONUS_TIERS,
+  )
+    ? GUILD_BONUS_TIERS.reduce(
+        (maximum, tier) =>
+          Math.max(
+            maximum,
+            Number(tier?.bonusPercent) || 0,
+          ),
+        0,
+      )
+    : 0;
+
+  return 1 + maximumBonusPercent / 100;
+}
+
+
+// ============================================================
+// ⚡ MAXIMUM VALID MINING HASH RATE
+// ============================================================
+
+function getMaximumMiningHashRate() {
+  return (
+    MAX_DAILY_HASH_RATE *
+    getMaximumGuildBonusMultiplier()
+  );
+}
 
 
 // ============================================================
@@ -103,7 +130,7 @@ function miningHashRate(
 
   if (
     stored >= DAILY_HASH_RATE_START &&
-    stored <= MAX_DAILY_HASH_RATE
+    stored <= getMaximumMiningHashRate()
   ) {
     return stored;
   }
@@ -114,7 +141,7 @@ function miningHashRate(
   );
 
   return Math.min(
-    MAX_DAILY_HASH_RATE,
+    getMaximumMiningHashRate(),
     Math.max(
       DAILY_HASH_RATE_START,
       safeFallback,
@@ -134,7 +161,7 @@ function historicalHashRate(data) {
 
   return (
     rate >= DAILY_HASH_RATE_START &&
-    rate <= MAX_DAILY_HASH_RATE
+    rate <= getMaximumMiningHashRate()
   )
     ? rate
     : 0;
@@ -206,12 +233,6 @@ async function getAdBoostHistory(
   snapshot.forEach((doc) => {
     const data = doc.data() || {};
 
-    // Hyväksytään mainoksella saadut Boostit
-    // sekä Premium-tilauksen Boostit.
-    //
-    // Premium Plusin automaattinen Boost käyttää
-    // samaa premium_power_boost-tyyppiä.
-
     if (
       ![
         "ad_reward",
@@ -259,12 +280,6 @@ async function getAdBoostHistory(
 
 // ============================================================
 // ⏱️ CALCULATE TOTAL BOOST TIME
-// ============================================================
-//
-// Yhdistää päällekkäiset Power Boost -aikavälit.
-//
-// Päällekkäistä aikaa ei lasketa kahteen kertaan.
-//
 // ============================================================
 
 function boostMilliseconds(
@@ -469,12 +484,6 @@ async function currentUnclaimedMining(
     };
   }
 
-  // Käytetään juuri tämän louhintajakson
-  // Firestoreen tallennettua halving-kerrointa.
-  //
-  // Vanhoilla jaksoilla ilman tallennettua
-  // kerrointa arvo on automaattisesti 1.
-
   const halvingMultiplier =
     getMiningHalvingMultiplier(data);
 
@@ -515,4 +524,8 @@ module.exports = {
 
   calculateMiningCycle,
   currentUnclaimedMining,
+
+  // Exposed for validation/testing.
+  getMaximumGuildBonusMultiplier,
+  getMaximumMiningHashRate,
 };
