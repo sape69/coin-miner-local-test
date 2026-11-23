@@ -487,18 +487,23 @@ class _HomePageState extends State<HomePage>
 
     await showDialog<void>(
       context: context,
-      barrierDismissible: true,
+      // Optional updates can be dismissed; mandatory updates cannot.
+      barrierDismissible: !updateInfo.isMandatory,
       builder: (_) {
-        return AppUpdateDialog(
-          updateInfo: updateInfo,
-          texts: texts,
-          onOpenUpdate:
-              _appUpdateService.openUpdateUrl,
-          onOpenError: () {
-            if (mounted) {
-              _showMessage(texts['openError']!);
-            }
-          },
+        return PopScope(
+          // Prevent Android back navigation when the update is mandatory.
+          canPop: !updateInfo.isMandatory,
+          child: AppUpdateDialog(
+            updateInfo: updateInfo,
+            texts: texts,
+            onOpenUpdate:
+                _appUpdateService.openUpdateUrl,
+            onOpenError: () {
+              if (mounted) {
+                _showMessage(texts['openError']!);
+              }
+            },
+          ),
         );
       },
     );
