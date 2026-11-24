@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - ESPAÑOL
 //
-// 150 datos diarios sobre gatos en español.
+// 170 datos diarios sobre gatos en español.
 //
 // Esta archivo contiene únicamente los datos en español.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsEs {
     "El nombre científico del gato doméstico es Felis catus.",
     "Stella probablemente elegiría un lugar alto si desde allí pudiera observar tranquilamente toda la habitación.",
     "Stella también podría encontrar el escondite perfecto dentro de una caja de cartón: los gatos parecen tener una relación especial con las cajas.",
+    "El tercer párpado, situado en la esquina interna del ojo de un gato, ayuda a proteger y mantener húmeda la superficie ocular.",
+    "Los surcos individuales de la nariz de un gato se están estudiando como posibles características de identificación.",
+    "Los gatitos suelen tener 26 dientes de leche, que son reemplazados por 30 dientes permanentes.",
+    "Los largos colmillos de un gato le ayudan a sujetar presas y a procesar los alimentos.",
+    "El sistema del equilibrio del oído interno ayuda al cerebro del gato a detectar los movimientos y la posición de la cabeza.",
+    "La nariz de un gato puede ser rosa, negra, marrón o una combinación de estos colores.",
+    "El equilibrio de un gato depende de la cooperación entre el oído interno, la visión, los receptores de posición del cuerpo y el cerebro.",
+    "Los maullidos de los gatos domésticos presentan una mayor variedad acústica que los de varias especies de felinos salvajes estudiadas.",
+    "El maullido es especialmente habitual en la comunicación entre gatos y personas, y tiene un papel menos central en la comunicación entre gatos.",
+    "Las rayas y los patrones del pelaje de un gato comienzan a formarse en la piel antes de que se desarrollen los folículos pilosos.",
+    "Un estudio de ADN antiguo sugiere que los antepasados de los gatos domésticos actuales llegaron a Europa desde el norte de África hace unos 2.000 años.",
+    "Las vocalizaciones de los gatos siguen siendo objeto de estudio; todavía no se conocen todos los significados de los distintos maullidos y ronroneos.",
+    "Los movimientos de acicalamiento de un gato no siempre siguen un orden fijo; la siguiente zona que limpia puede estar cerca de la anterior.",
+    "Se han encontrado ácidos grasos de cadena ramificada en la orina de los gatos, y se investiga su posible papel en la identificación de olores individuales.",
+    "Un gato puede aprender a reconocer su propio nombre y distinguirlo de otras palabras que suenan de forma parecida.",
+    "Un gato puede responder al parpadeo lento de una persona parpadeando lentamente también.",
+    "Un gato puede reconocer la voz de su persona de referencia incluso cuando esta no está a la vista.",
+    "Los estudios han observado que un gato puede aprender a relacionar el nombre de otro gato conocido con su cara.",
+    "Cada oreja de un gato tiene alrededor de 32 músculos, que le permiten orientarlas en distintas direcciones.",
+    "Que un gato reconozca su nombre no significa que vaya a responder cada vez que lo llaman.",
   ];
 }
