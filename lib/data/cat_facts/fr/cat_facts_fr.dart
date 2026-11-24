@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - FRANÇAIS
 //
-// 150 faits quotidiens sur les chats en français.
+// 170 faits quotidiens sur les chats en français.
 //
 // Ce fichier contient uniquement les faits en français.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsFr {
     "Le nom scientifique du chat domestique est Felis catus.",
     "Stella choisirait probablement un endroit en hauteur pour observer tranquillement toute la pièce.",
     "Stella pourrait aussi trouver la cachette parfaite dans une boîte en carton : les chats semblent avoir une relation particulière avec les boîtes.",
+    "La troisième paupière, située dans le coin interne de l’œil, aide à protéger et à humidifier l’œil du chat.",
+    "Les motifs présents sur le nez d’un chat peuvent être propres à chaque individu et pourraient aider à l’identifier.",
+    "Les chatons ont 26 dents de lait, qui sont ensuite remplacées par 30 dents adultes.",
+    "Les longues canines du chat l’aident à saisir ses proies et à manipuler sa nourriture.",
+    "L’organe de l’équilibre situé dans l’oreille interne détecte les mouvements et la position de la tête.",
+    "Le nez d’un chat peut être rose, noir, brun ou présenter plusieurs couleurs.",
+    "L’équilibre du chat dépend de la coopération de l’oreille interne, de la vision, de la proprioception et du cerveau.",
+    "Les miaulements des chats domestiques présentent une plus grande variété acoustique que ceux de plusieurs espèces de félins sauvages étudiées.",
+    "Les chats miaulent plus souvent pour communiquer avec les humains que pour communiquer entre eux.",
+    "Les rayures et les motifs du pelage se forment dans la peau avant même le développement des follicules pileux.",
+    "Une étude de l’ADN ancien suggère que les ancêtres des chats domestiques sont arrivés en Europe depuis l’Afrique du Nord il y a environ 2 000 ans.",
+    "Les vocalisations des chats font encore l’objet de recherches et toutes les significations des miaulements et des ronronnements ne sont pas connues.",
+    "Les mouvements de toilettage ne suivent pas toujours un ordre fixe : un chat peut choisir de nettoyer une zone proche de celle qu’il vient de laver.",
+    "Des acides gras à chaîne ramifiée présents dans l’urine des chats pourraient contribuer à leur identification olfactive individuelle, mais ce rôle est encore étudié.",
+    "Les chats peuvent apprendre leur propre nom et le distinguer de mots qui lui ressemblent.",
+    "Un chat peut parfois répondre à un clignement lent des yeux d’un humain par un clignement lent.",
+    "Un chat peut reconnaître la voix de son propriétaire même lorsque celui-ci n’est pas visible.",
+    "Un chat pourrait associer le nom d’un autre chat familier au visage de celui-ci.",
+    "Chaque oreille d’un chat compte environ 32 muscles, ce qui lui permet de les orienter dans des directions différentes.",
+    "Un chat peut reconnaître son nom sans toujours choisir d’y répondre.",
   ];
 }
