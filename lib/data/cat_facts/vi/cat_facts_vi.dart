@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - TIẾNG VIỆT
 //
-// 150 sự thật thú vị hằng ngày về mèo.
+// 170 sự thật thú vị hằng ngày về mèo.
 //
 // Tệp này chỉ chứa các sự thật bằng tiếng Việt.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsVi {
     "Tên khoa học của mèo nhà là Felis catus.",
     "Nếu có thể quan sát cả căn phòng từ một nơi cao và yên tĩnh, Stella có lẽ sẽ rất thích vị trí đó.",
     "Stella có thể cũng sẽ tìm được một chiếc hộp các tông hoàn hảo để ẩn mình, bởi mèo dường như có một mối quan hệ đặc biệt với những chiếc hộp.",
+    "Mi mắt thứ ba ở khóe trong của mắt mèo giúp bảo vệ mắt và giữ ẩm cho mắt.",
+    "Các đường vân trên mũi mỗi con mèo có thể là riêng biệt và có khả năng hỗ trợ nhận dạng từng cá thể.",
+    "Mèo con có 26 chiếc răng sữa, sau đó được thay bằng 30 chiếc răng trưởng thành.",
+    "Những chiếc răng nanh dài giúp mèo giữ con mồi và xử lý thức ăn.",
+    "Cơ quan giữ thăng bằng nằm trong tai trong cảm nhận chuyển động và vị trí của đầu.",
+    "Mũi mèo có thể có màu hồng, đen, nâu hoặc kết hợp nhiều màu.",
+    "Khả năng giữ thăng bằng của mèo phụ thuộc vào sự phối hợp giữa tai trong, thị giác, cảm nhận bản thể và não bộ.",
+    "Các nghiên cứu cho thấy tiếng meo meo của mèo nhà đa dạng hơn về âm học so với tiếng kêu của một số loài mèo hoang đã được nghiên cứu.",
+    "Mèo thường meo meo để giao tiếp với con người nhiều hơn là meo meo với những con mèo khác.",
+    "Các sọc và hoa văn trên bộ lông hình thành trong da trước khi nang lông phát triển.",
+    "Một nghiên cứu DNA cổ đại gợi ý rằng tổ tiên của mèo nhà đã đến châu Âu từ Bắc Phi khoảng 2.000 năm trước.",
+    "Tiếng kêu của mèo vẫn đang được nghiên cứu; không phải tất cả ý nghĩa của tiếng meo meo và tiếng gừ gừ đều đã được hiểu rõ.",
+    "Mèo không phải lúc nào cũng chải lông theo một trình tự cố định; chúng có thể chuyển sang làm sạch vùng gần vị trí vừa chải.",
+    "Các axit béo chuỗi nhánh trong nước tiểu mèo có thể góp phần tạo nên dấu hiệu mùi riêng của từng cá thể, nhưng vai trò này vẫn đang được nghiên cứu.",
+    "Mèo có thể học tên của mình và phân biệt tên đó với những từ có âm thanh tương tự.",
+    "Đôi khi mèo đáp lại cái chớp mắt chậm của con người bằng một cái chớp mắt chậm.",
+    "Mèo có thể nhận ra giọng nói của chủ ngay cả khi không nhìn thấy chủ.",
+    "Mèo có thể liên kết tên của một con mèo quen thuộc khác với khuôn mặt của con mèo đó.",
+    "Mỗi tai mèo có khoảng 32 cơ, giúp chúng có thể hướng hai tai về những hướng khác nhau.",
+    "Mèo có thể nhận ra tên của mình nhưng không phải lúc nào cũng chọn cách đáp lại.",
   ];
 }
