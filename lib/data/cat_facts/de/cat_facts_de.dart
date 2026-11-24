@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - DEUTSCH
 //
-// 150 tägliche Katzenfakten auf Deutsch.
+// 170 tägliche Katzenfakten auf Deutsch.
 //
 // Diese Datei enthält nur die deutschen Katzenfakten.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsDe {
     "Der wissenschaftliche Name der Hauskatze lautet Felis catus.",
     "Stella würde wahrscheinlich einen hohen Platz wählen, wenn sie von dort aus ruhig den ganzen Raum beobachten kann.",
     "Stella könnte auch in einem Karton das perfekte Versteck finden – Katzen scheinen Kartons oft erstaunlich zu schätzen.",
+    "Das dritte Augenlid im inneren Augenwinkel einer Katze hilft dabei, die Augenoberfläche zu schützen und feucht zu halten.",
+    "Die individuellen Rillen auf der Nase einer Katze werden als mögliche Erkennungsmerkmale untersucht.",
+    "Kätzchen haben normalerweise 26 Milchzähne, die später durch 30 bleibende Zähne ersetzt werden.",
+    "Die langen Fangzähne einer Katze helfen ihr, Beute festzuhalten und Nahrung zu bearbeiten.",
+    "Das Gleichgewichtsorgan im Innenohr hilft dem Gehirn einer Katze, Bewegungen und die Position des Kopfes wahrzunehmen.",
+    "Die Nase einer Katze kann rosa, schwarz, braun oder eine Mischung dieser Farben sein.",
+    "Das Gleichgewicht einer Katze beruht auf dem Zusammenspiel von Innenohr, Sehsinn, Körperwahrnehmung und Gehirn.",
+    "Das Miauen von Hauskatzen ist akustisch vielfältiger als das mehrerer untersuchter Wildkatzenarten.",
+    "Miauen ist besonders häufig in der Kommunikation zwischen Katzen und Menschen und spielt in der Kommunikation zwischen Katzen eine geringere Rolle.",
+    "Die Streifen und Muster im Fell einer Katze beginnen sich bereits in der Haut zu bilden, bevor sich die Haarfollikel entwickeln.",
+    "Untersuchungen alter DNA deuten darauf hin, dass Vorfahren heutiger Hauskatzen vor etwa 2.000 Jahren aus Nordafrika nach Europa gelangten.",
+    "Die Lautäußerungen von Katzen werden weiterhin erforscht; über die Bedeutung verschiedener Miau- und Schnurrlaute ist noch nicht alles bekannt.",
+    "Die Putzbewegungen einer Katze folgen nicht immer einer festen Reihenfolge. Der nächste geputzte Bereich kann nahe am vorherigen liegen.",
+    "Im Urin von Katzen wurden verzweigtkettige Fettsäuren gefunden, deren mögliche Rolle bei der individuellen Geruchserkennung untersucht wird.",
+    "Eine Katze kann lernen, ihren eigenen Namen zu erkennen und ihn von ähnlich klingenden Wörtern zu unterscheiden.",
+    "Eine Katze kann auf das langsame Blinzeln eines Menschen reagieren, indem sie ebenfalls langsam blinzelt.",
+    "Eine Katze kann die Stimme ihres Menschen auch dann erkennen, wenn dieser nicht zu sehen ist.",
+    "Studien haben gezeigt, dass eine Katze lernen kann, den Namen einer vertrauten Katze mit deren Gesicht zu verbinden.",
+    "Jedes Ohr einer Katze besitzt ungefähr 32 Muskeln, mit denen sie ihre Ohren in verschiedene Richtungen ausrichten kann.",
+    "Dass eine Katze ihren Namen erkennt, bedeutet nicht, dass sie jedes Mal darauf reagiert, wenn sie gerufen wird.",
   ];
 }
