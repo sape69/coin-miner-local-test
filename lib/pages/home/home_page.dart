@@ -145,7 +145,6 @@ class _HomePageState extends State<HomePage>
   // ============================================================
 
   String? _guildId;
-  bool _guildBonusActive = false;
   double _guildMiningBonusPercent = 0.0;
   int _guildActiveMembers = 0;
 
@@ -926,9 +925,6 @@ class _HomePageState extends State<HomePage>
               ? (data['guildId'] as String).trim()
               : null;
 
-      final bool guildBonusActive =
-          _asBool(data['guildBonusActive']) ?? false;
-
       final double guildBonusPercent =
           _asDouble(data['guildMiningBonusPercent']) ?? 0.0;
 
@@ -952,7 +948,6 @@ class _HomePageState extends State<HomePage>
         _streak = safeStreak;
 
         _guildId = guildId;
-        _guildBonusActive = guildBonusActive;
         _guildMiningBonusPercent =
             guildBonusPercent.isFinite && guildBonusPercent >= 0
                 ? guildBonusPercent
