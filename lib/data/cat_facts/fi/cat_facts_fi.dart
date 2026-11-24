@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - FINNISH
 //
-// 150 päivittäistä kissafaktaa suomeksi.
+// 170 päivittäistä kissafaktaa suomeksi.
 //
 // Tätä tiedostoa käytetään vain suomenkielisiin faktoihin.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsFi {
     "Kotoinen kissa tunnetaan tieteellisellä nimellä Felis catus.",
     "Stella voisi hyvinkin valita korkean paikan, jos se tarjoaa rauhallisen näkymän koko huoneeseen.",
     "Stella voisi myös löytää pahvilaatikosta täydellisen piilopaikan — sillä kissat tuntuvat usein arvostavan laatikoita yllättävän paljon.",
+    "Kissan silmän sisänurkassa sijaitseva kolmas silmäluomi auttaa suojaamaan ja kostuttamaan silmän pintaa.",
+    "Kissan nenän pinnan yksilöllisiä uurteita voidaan tutkia mahdollisina tunnistusmerkkeinä.",
+    "Kissanpennulla on yleensä 26 maitohammasta, jotka vaihtuvat aikuisen kissan 30 pysyväksi hampaaksi.",
+    "Kissan pitkät kulmahampaat auttavat sitä tarttumaan saaliiseen ja käsittelemään ravintoa.",
+    "Kissan sisäkorvan tasapainoelin auttaa aivoja havaitsemaan pään liikkeet ja asennon.",
+    "Kissan nenän väri voi olla vaaleanpunainen, musta, ruskea tai näiden sävyjen yhdistelmä.",
+    "Kissan tasapaino perustuu sisäkorvan, näön, kehon asentoa aistivien reseptorien ja aivojen yhteistyöhön.",
+    "Kotikissojen naukuminen on äänellisesti vaihtelevampaa kuin useiden tutkittujen villikissalajien naukuminen.",
+    "Naukuminen on erityisen tavallista kissan ja ihmisen välisessä viestinnässä, eikä se ole yhtä keskeinen osa kissojen keskinäistä viestintää.",
+    "Kissan turkin raidat ja kuviot alkavat muodostua ihossa jo ennen karvatuppien kehittymistä.",
+    "Muinaista DNA:ta koskevan tutkimuksen perusteella nykyisten kotikissojen esi-isät levisivät Eurooppaan Pohjois-Afrikasta arviolta noin 2 000 vuotta sitten.",
+    "Kissojen ääntelyä tutkitaan edelleen, sillä eri naukumis- ja kehräysäänien merkityksistä ei vielä tiedetä kaikkea.",
+    "Kissan peseytymisliikkeet eivät aina noudata yhtä tarkkaa järjestystä, vaan seuraava pestävä kohta voi sijaita lähellä edellistä.",
+    "Kissan virtsasta on löydetty haarautuneita rasvahappoja, joiden mahdollista osuutta yksilöllisessä hajutunnistuksessa tutkitaan.",
+    "Kissa voi oppia tunnistamaan oman nimensä ja erottamaan sen muista samankaltaisista sanoista.",
+    "Kissa voi vastata ihmisen hitaaseen silmien räpyttelyyn räpyttelemällä itsekin hitaasti.",
+    "Kissa voi tunnistaa omistajansa äänen myös silloin, kun omistaja ei ole näkyvissä.",
+    "Tutkimuksissa on havaittu, että kissa voi oppia yhdistämään tutun kissan nimen tämän kasvoihin.",
+    "Kissan kummassakin korvassa on noin 32 lihasta, joiden avulla se voi suunnata korviaan eri suuntiin.",
+    "Oman nimen tunnistaminen ei tarkoita, että kissa reagoisi kutsuun joka kerta.",
   ];
 }
