@@ -1,7 +1,7 @@
 // ============================================================
 // 🐱 STELLURIINI / STELLA DAILY CAT FACTS - ENGLISH
 //
-// 150 daily cat facts in English.
+// 170 daily cat facts in English.
 //
 // This file contains only the English cat facts.
 // ============================================================
@@ -160,5 +160,25 @@ class CatFactsEn {
     "The scientific name commonly used for the domestic cat is Felis catus.",
     "Stella might choose a high place if it gives her a calm view of the whole room.",
     "Stella might also discover the perfect hiding place inside a cardboard box — cats often seem to have a special appreciation for boxes.",
+    "The third eyelid, located at the inner corner of a cat's eye, helps protect and moisten the eye's surface.",
+    "The individual ridges on a cat's nose are being studied as possible identifying features.",
+    "Kittens usually have 26 baby teeth, which are replaced by 30 permanent adult teeth.",
+    "A cat's long canine teeth help it grip prey and process food.",
+    "The balance system in a cat's inner ear helps the brain detect head movements and position.",
+    "A cat's nose can be pink, black, brown, or a combination of these colors.",
+    "A cat's balance depends on cooperation between the inner ear, vision, body-position receptors, and the brain.",
+    "Domestic cats' meows are acoustically more varied than those of several wild cat species studied by researchers.",
+    "Meowing is especially common in communication between cats and humans and is less central to communication between cats.",
+    "A cat's coat stripes and patterns begin forming in the skin before the hair follicles develop.",
+    "Ancient DNA research suggests that ancestors of today's domestic cats spread to Europe from North Africa around 2,000 years ago.",
+    "Researchers are still studying cat vocalizations, and there is much we do not yet know about the meanings of different meows and purrs.",
+    "A cat's grooming movements do not always follow a fixed order; the next area it cleans may be close to the previous one.",
+    "Branched-chain fatty acids have been found in cat urine, and researchers are investigating their possible role in individual scent identification.",
+    "A cat can learn to recognize its own name and distinguish it from other similar-sounding words.",
+    "A cat may respond to a person's slow blinking by slowly blinking back.",
+    "A cat can recognize its owner's voice even when the owner is out of sight.",
+    "Studies have found that a cat may learn to associate a familiar cat's name with that cat's face.",
+    "Each of a cat's ears has around 32 muscles, allowing it to point its ears in different directions.",
+    "Recognizing its own name does not mean that a cat will respond every time it is called.",
   ];
 }
