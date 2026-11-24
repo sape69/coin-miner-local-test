@@ -1994,74 +1994,60 @@ class _HomePageState extends State<HomePage>
 
     String title;
     String membersLabel;
-    String lockedLabel;
+    String openGuildLabel;
     String noGuildText;
-    String inactiveText;
 
     switch (code) {
       case 'fi':
         title = 'Guild-bonus';
         membersLabel = 'Aktiiviset jäsenet';
-        lockedLabel = 'Louhintajaksolle lukittu bonus';
-        noGuildText = 'Guild-bonus näkyy, kun louhintajakso on käynnissä';
-        inactiveText = 'Guild-bonus ei ole aktiivinen tässä louhintajaksossa';
+        openGuildLabel = 'Avaa Guild-sivu';
+        noGuildText = 'Liity Guildiin tai luo oma yhteisösi';
         break;
       case 'de':
         title = 'Guild-Bonus';
         membersLabel = 'Aktive Mitglieder';
-        lockedLabel = 'Für diesen Mining-Zyklus festgelegt';
-        noGuildText = 'Der Guild-Bonus wird während eines aktiven Mining-Zyklus angezeigt';
-        inactiveText = 'In diesem Mining-Zyklus ist kein Guild-Bonus aktiv';
+        openGuildLabel = 'Guild-Seite öffnen';
+        noGuildText = 'Tritt einer Guild bei oder erstelle deine eigene';
         break;
       case 'es':
         title = 'Bonus de Guild';
         membersLabel = 'Miembros activos';
-        lockedLabel = 'Bonus fijado para este ciclo';
-        noGuildText = 'El bonus de Guild se muestra durante un ciclo de minería activo';
-        inactiveText = 'No hay bonus de Guild activo en este ciclo';
+        openGuildLabel = 'Abrir página de Guild';
+        noGuildText = 'Únete a una Guild o crea tu propia comunidad';
         break;
       case 'fr':
         title = 'Bonus de Guild';
         membersLabel = 'Membres actifs';
-        lockedLabel = 'Bonus fixé pour ce cycle';
-        noGuildText = 'Le bonus de Guild apparaît pendant un cycle de minage actif';
-        inactiveText = 'Aucun bonus de Guild actif pour ce cycle';
+        openGuildLabel = 'Ouvrir la page Guild';
+        noGuildText = 'Rejoignez une Guild ou créez votre communauté';
         break;
       case 'zh':
         title = 'Guild 加成';
         membersLabel = '活跃成员';
-        lockedLabel = '本挖矿周期已锁定加成';
-        noGuildText = 'Guild 加成会在挖矿周期启动时显示';
-        inactiveText = '本挖矿周期没有启用 Guild 加成';
+        openGuildLabel = '打开 Guild 页面';
+        noGuildText = '加入 Guild 或创建自己的社区';
         break;
       case 'vi':
         title = 'Guild Bonus';
         membersLabel = 'Thành viên hoạt động';
-        lockedLabel = 'Bonus đã khóa cho chu kỳ này';
-        noGuildText = 'Guild Bonus sẽ hiển thị khi chu kỳ đào đang hoạt động';
-        inactiveText = 'Chu kỳ này không có Guild bonus hoạt động';
+        openGuildLabel = 'Mở trang Guild';
+        noGuildText = 'Tham gia Guild hoặc tạo cộng đồng của riêng bạn';
         break;
       case 'ja':
         title = 'Guildボーナス';
         membersLabel = 'アクティブメンバー';
-        lockedLabel = 'この採掘サイクルに固定されたボーナス';
-        noGuildText = 'Guildボーナスは採掘サイクル中に表示されます';
-        inactiveText = 'この採掘サイクルではGuildボーナスは有効ではありません';
+        openGuildLabel = 'Guildページを開く';
+        noGuildText = 'Guildに参加するか、自分のコミュニティを作成しましょう';
         break;
       case 'en':
       default:
         title = 'Guild Bonus';
         membersLabel = 'Active members';
-        lockedLabel = 'Bonus locked for this mining cycle';
-        noGuildText = 'Guild bonus is shown when a mining cycle is active';
-        inactiveText = 'No Guild bonus is active for this mining cycle';
+        openGuildLabel = 'Open Guild page';
+        noGuildText = 'Join a Guild or create your own community';
         break;
     }
-
-
-    final bool hasGuildCycle =
-        _guildId != null && _miningActive;
-
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -2113,7 +2099,7 @@ class _HomePageState extends State<HomePage>
                 fontSize: 13,
               ),
             )
-          else ...[
+          else
             Row(
               children: [
                 const Icon(
@@ -2140,24 +2126,30 @@ class _HomePageState extends State<HomePage>
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              hasGuildCycle
-                  ? lockedLabel
-                  : inactiveText,
-              style: TextStyle(
-                color: _guildBonusActive
-                    ? const Color(0xFF7FE6B5)
-                    : secondaryTextColor,
-                fontSize: 12,
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: _deletingAccount ? null : _openGuild,
+              icon: const Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+              ),
+              label: Text(openGuildLabel),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFF7FE6B5),
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 0,
+                  vertical: 6,
+                ),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
   }
-
 
   // ============================================================
   // ⛏️ MINING BUTTON
