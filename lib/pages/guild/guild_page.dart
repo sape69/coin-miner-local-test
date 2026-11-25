@@ -1,18 +1,10 @@
+
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // ============================================================
 // 🐱 STELLURIINI - GUILD PAGE
-// ============================================================
-// Guild community UI backed by Firebase callable functions.
-// Supports:
-// - getGuildData
-// - createGuild
-// - joinGuild
-// - leaveGuild
-// - kickGuildMember
-// - transferGuildLeadership
 // ============================================================
 
 class GuildPage extends StatefulWidget {
@@ -378,6 +370,8 @@ class _GuildPageState extends State<GuildPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     _headerCard(),
+                    const SizedBox(height: 14),
+                    _bonusTiersCard(),
                     if (_notice != null) ...[
                       const SizedBox(height: 12),
                       _messageCard(_notice!, success: true),
@@ -389,8 +383,8 @@ class _GuildPageState extends State<GuildPage> {
                     const SizedBox(height: 16),
                     if (_isInGuild) _guildDetails() else _joinCreatePanel(),
                   ],
+                ),
               ),
-            ),
       ),
     );
   }
@@ -424,6 +418,75 @@ class _GuildPageState extends State<GuildPage> {
           Text(
             _t('Guild-bonus kasvattaa louhintatehoa – se ei ole suora STL-palkkio.', 'Guild bonus increases mining power—it is not a direct STL reward.'),
             style: const TextStyle(color: _muted, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // GUILD BONUS TIERS
+  // ============================================================
+
+  Widget _bonusTiersCard() {
+    return _sectionCard(
+      icon: Icons.trending_up_rounded,
+      title: _t('Guild-bonukset', 'Guild bonuses'),
+      subtitle: _t(
+        'Mitä enemmän aktiivisia jäseniä, sitä suurempi louhintabonus!',
+        'The more active members, the higher the mining bonus!',
+      ),
+      children: [
+        _bonusTierRow('1', '0%', _muted),
+        _bonusTierRow('2–5', '5%', _purple),
+        _bonusTierRow('6–10', '10%', _pink),
+        _bonusTierRow('11–16', '15%', _gold),
+        _bonusTierRow('17–20', '20%', _green),
+        const SizedBox(height: 8),
+        Text(
+          _t(
+            'Bonus määräytyy aktiivisten käyttäjien määrän perusteella.',
+            'The bonus is based on the number of active users.',
+          ),
+          style: const TextStyle(
+            color: _muted,
+            fontSize: 11,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _bonusTierRow(String members, String bonus, Color color) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.people_alt_rounded, color: _muted, size: 19),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              _t('$members aktiivista käyttäjää', '$members active users'),
+              style: const TextStyle(
+                color: _text,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Text(
+            '+$bonus',
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+            ),
           ),
         ],
       ),
