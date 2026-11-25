@@ -1,10 +1,10 @@
+
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_gate.dart';
@@ -51,20 +51,6 @@ Future<void> initializeBackgroundServices() async {
   } catch (error, stackTrace) {
     debugPrint(
       '🐱 Stelluriini: Google Analytics error: $error',
-    );
-    debugPrintStack(stackTrace: stackTrace);
-  }
-
-  // GOOGLE MOBILE ADS
-  try {
-    await MobileAds.instance.initialize();
-
-    debugPrint(
-      '🐱 Stelluriini: Google Mobile Ads initialized.',
-    );
-  } catch (error, stackTrace) {
-    debugPrint(
-      '🐱 Stelluriini: Google Mobile Ads error: $error',
     );
     debugPrintStack(stackTrace: stackTrace);
   }
