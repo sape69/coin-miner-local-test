@@ -3,7 +3,7 @@ description: STELLURIINI Android app
 
 publish_to: "none"
 
-version: 1.0.25+29
+version: 1.0.26+30
 
 environment:
   sdk: ">=3.12.0 <4.0.0"
