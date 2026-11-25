@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -6,7 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class HomeAdManager extends ChangeNotifier {
   // ============================================================
-  // 🐱 STELLURIINI - HOME AD MANAGER
+  // 🐱 STELLURIINI - HOME AD MANAGER + UMP PRIVACY
   // ============================================================
 
   static const String miningRewardedAdUnitId =
@@ -30,6 +31,7 @@ class HomeAdManager extends ChangeNotifier {
   final void Function(String message, LoadAdError error)? onAdLoadError;
   final void Function(String message, AdError error)? onAdShowError;
   final void Function(String purpose)? onAdDismissed;
+
   void Function(String purpose)? onRewarded;
 
   HomeAdManager({
@@ -44,20 +46,24 @@ class HomeAdManager extends ChangeNotifier {
   // PER-PURPOSE AD STATE
   // ============================================================
 
-  final Map<String, RewardedAd> _rewardedAds = <String, RewardedAd>{};
-  final Map<String, Future<void>> _loadingFutures = <String, Future<void>>{};
+  final Map<String, RewardedAd> _rewardedAds =
+      <String, RewardedAd>{};
+
+  final Map<String, Future<void>> _loadingFutures =
+      <String, Future<void>>{};
+
   final Set<String> _loadingPurposes = <String>{};
   final Set<String> _showingPurposes = <String>{};
 
-
   bool _isShowing = false;
   bool _disposed = false;
+
   String? _lastError;
   String? _lastLoadedPurpose;
 
   bool _privacyOptionsRequired = false;
-  bool get privacyOptionsRequired => _privacyOptionsRequired;
 
+  bool get privacyOptionsRequired => _privacyOptionsRequired;
 
   bool get miningAdFlowActive =>
       _isShowing && _showingPurposes.contains(miningStartPurpose);
@@ -65,93 +71,360 @@ class HomeAdManager extends ChangeNotifier {
   bool get isLoading => _loadingPurposes.isNotEmpty;
   bool get isShowing => _isShowing;
 
-  /// True if at least one rewarded ad is ready. Use [isReadyFor] when the
-  /// caller needs to verify a specific ad purpose.
   bool get isReady => _rewardedAds.isNotEmpty;
-
 
   String? get loadedPurpose => _lastLoadedPurpose;
   String? get lastError => _lastError;
 
-
-  bool isReadyFor(String purpose) => _rewardedAds.containsKey(purpose);
+  bool isReadyFor(String purpose) =>
+      _rewardedAds.containsKey(purpose);
 
   String? get _uid => FirebaseAuth.instance.currentUser?.uid;
 
   // ============================================================
-  // INITIALIZATION
+  // INITIALIZATION STATE
   // ============================================================
 
-  /// Initializes AdMob and waits for both home rewarded ads to finish loading
-  /// (either successfully or with a load error) before returning.
-  Future<void> initialize() async {
+  Future<void>? _initializationFuture;
+
+  Future<void>? _mobileAdsInitializationFuture;
+
+  bool _mobileAdsInitialized = false;
+
+  bool _consentUpdateRequested = false;
+
+  // ============================================================
+  // INITIALIZATION + UMP CONSENT
+  // ============================================================
+
+  /// Starts UMP consent handling.
+  ///
+  /// Consent information is refreshed on every app launch.
+  /// Ads are initialized only when UMP allows ad requests.
+  Future<void> initialize() {
+    if (_disposed) {
+      return Future<void>.value();
+    }
+
+    return _initializationFuture ??= _initialize();
+  }
+
+  Future<void> _initialize() async {
+    if (_disposed) return;
+
+    debugPrint('🐱 Starting UMP consent initialization.');
+
+    try {
+      _consentUpdateRequested = true;
+
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () {
+          debugPrint(
+            '🐱 UMP consent information updated successfully.',
+          );
+
+          unawaited(
+            _handleConsentInfoUpdateSuccess(),
+          );
+        },
+        (FormError error) {
+          debugPrint(
+            '🐱 UMP consent information update failed: '
+            '${error.errorCode}: ${error.message}',
+          );
+
+          unawaited(
+            _handleConsentInfoUpdateFailure(),
+          );
+        },
+      );
+
+      // Google recommends checking cached consent immediately after
+      // requesting the update. This can allow ads using a valid
+      // consent decision from the previous session.
+      await _requestAdsIfAllowed();
+
+    } catch (error, stackTrace) {
+      debugPrint(
+        '🐱 UMP initialization error: $error',
+      );
+
+      debugPrintStack(stackTrace: stackTrace);
+
+      // If the update fails, UMP may still have valid consent
+      // information from the previous session.
+      await _requestAdsIfAllowed();
+    }
+  }
+
+  // ============================================================
+  // CONSENT UPDATE SUCCESS
+  // ============================================================
+
+  Future<void> _handleConsentInfoUpdateSuccess() async {
     if (_disposed) return;
 
     try {
-      await MobileAds.instance.initialize();
+      // Load and show any consent form required by AdMob.
+      await ConsentForm.loadAndShowConsentFormIfRequired(
+        (FormError? error) {
+          if (error != null) {
+            debugPrint(
+              '🐱 UMP consent form error: '
+              '${error.errorCode}: ${error.message}',
+            );
+          }
+        },
+      );
+
+      if (_disposed) return;
+
+      debugPrint(
+        '🐱 UMP consent form process completed.',
+      );
+
+      await _updatePrivacyOptionsStatus();
+
+      if (_disposed) return;
+
+      // Check permission again after consent gathering.
+      await _requestAdsIfAllowed();
+
+    } catch (error, stackTrace) {
+      debugPrint(
+        '🐱 UMP consent form processing error: $error',
+      );
+
+      debugPrintStack(stackTrace: stackTrace);
+
+      // A form error does not automatically mean that previously
+      // granted consent is invalid.
+      await _requestAdsIfAllowed();
+    }
+  }
+
+  // ============================================================
+  // CONSENT UPDATE FAILURE
+  // ============================================================
+
+  Future<void> _handleConsentInfoUpdateFailure() async {
+    if (_disposed) return;
+
+    debugPrint(
+      '🐱 Checking previously stored UMP consent.',
+    );
+
+    await _updatePrivacyOptionsStatus();
+
+    if (_disposed) return;
+
+    // Google recommends checking canRequestAds even when the
+    // consent information update fails.
+    await _requestAdsIfAllowed();
+  }
+
+  // ============================================================
+  // PRIVACY OPTIONS STATUS
+  // ============================================================
+
+  Future<void> _updatePrivacyOptionsStatus() async {
+    if (_disposed || !_consentUpdateRequested) return;
+
+    try {
+      final status = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus();
+
+      if (_disposed) return;
+
+      _privacyOptionsRequired =
+          status == PrivacyOptionsRequirementStatus.required;
+
+      debugPrint(
+        '🐱 UMP privacy options required: '
+        '$_privacyOptionsRequired',
+      );
+
+      _safeNotify();
+
+    } catch (error, stackTrace) {
+      debugPrint(
+        '🐱 Privacy options status error: $error',
+      );
+
+      debugPrintStack(stackTrace: stackTrace);
+
+      _privacyOptionsRequired = false;
+
+      _safeNotify();
+    }
+  }
+
+  // ============================================================
+  // SHOW PRIVACY OPTIONS
+  // ============================================================
+
+  Future<void> showPrivacyOptionsForm() async {
+    if (_disposed) return;
+
+    if (!_consentUpdateRequested) {
+      debugPrint(
+        '🐱 UMP consent information has not been requested yet.',
+      );
+      return;
+    }
+
+    try {
+      await ConsentForm.showPrivacyOptionsForm(
+        (FormError? error) {
+          if (error != null) {
+            debugPrint(
+              '🐱 Privacy options form error: '
+              '${error.errorCode}: ${error.message}',
+            );
+          }
+        },
+      );
+
       if (_disposed) return;
 
       await _updatePrivacyOptionsStatus();
+
       if (_disposed) return;
 
-      debugPrint('🐱 AdMob initialized.');
-      await preloadBoth();
+      // The user may have changed their consent choices.
+      // Re-check permission before loading or requesting ads.
+      await _requestAdsIfAllowed();
+
+    } catch (error, stackTrace) {
+      debugPrint(
+        '🐱 Failed to show privacy options form: $error',
+      );
+
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  // ============================================================
+  // CHECK AD REQUEST PERMISSION
+  // ============================================================
+
+  Future<bool> _canRequestAds() async {
+    if (_disposed || !_consentUpdateRequested) {
+      return false;
+    }
+
+    try {
+      return await ConsentInformation.instance.canRequestAds();
     } catch (error) {
-      debugPrint('🐱 AdMob initialization error: $error');
+      debugPrint(
+        '🐱 UMP canRequestAds check failed: $error',
+      );
+
+      return false;
+    }
+  }
+
+  // ============================================================
+  // INITIALIZE ADMOB ONLY AFTER CONSENT CHECK
+  // ============================================================
+
+  Future<void> _ensureMobileAdsInitialized() async {
+    if (_disposed || _mobileAdsInitialized) return;
+
+    final existingFuture = _mobileAdsInitializationFuture;
+
+    if (existingFuture != null) {
+      await existingFuture;
+      return;
+    }
+
+    final Future<void> initialization =
+        MobileAds.instance.initialize().then((_) {
+      _mobileAdsInitialized = true;
+
+      debugPrint(
+        '🐱 Google Mobile Ads initialized after UMP check.',
+      );
+    });
+
+    _mobileAdsInitializationFuture = initialization;
+
+    try {
+      await initialization;
+    } catch (error) {
+      _mobileAdsInitializationFuture = null;
+      _mobileAdsInitialized = false;
+
+      rethrow;
+    }
+  }
+
+  // ============================================================
+  // REQUEST ADS ONLY WHEN ALLOWED
+  // ============================================================
+
+  Future<void> _requestAdsIfAllowed() async {
+    if (_disposed) return;
+
+    final bool allowed = await _canRequestAds();
+
+    if (_disposed) return;
+
+    if (!allowed) {
+      debugPrint(
+        '🐱 UMP: Ad requests are currently not allowed.',
+      );
+
+      // Remove ads already loaded into memory if permission
+      // is no longer available.
+      if (_rewardedAds.isNotEmpty) {
+        disposeRewardedAd();
+      }
+
+      return;
+    }
+
+    debugPrint(
+      '🐱 UMP: Ad requests are allowed.',
+    );
+
+    try {
+      await _ensureMobileAdsInitialized();
+
+      if (_disposed) return;
+
+      // Preload only after the UMP permission check succeeds.
+      await preloadBoth();
+
+    } catch (error, stackTrace) {
+      debugPrint(
+        '🐱 AdMob startup error: $error',
+      );
+
+      debugPrintStack(stackTrace: stackTrace);
+
       _lastError = error.toString();
       _safeNotify();
     }
   }
 
-
-  Future<void> _updatePrivacyOptionsStatus() async {
-    if (_disposed) return;
-
-    try {
-      final status = await ConsentInformation.instance
-          .getPrivacyOptionsRequirementStatus();
-      if (_disposed) return;
-
-      _privacyOptionsRequired =
-          status == PrivacyOptionsRequirementStatus.required;
-      _safeNotify();
-    } catch (error) {
-      debugPrint('🐱 Privacy options status error: $error');
-      _privacyOptionsRequired = false;
-    }
-  }
-
-
-  Future<void> showPrivacyOptionsForm() async {
-    if (_disposed) return;
-
-
-    try {
-      ConsentForm.showPrivacyOptionsForm((FormError? error) async {
-        if (error != null) {
-          debugPrint(
-            '🐱 Privacy options error: ${error.errorCode}: ${error.message}',
-          );
-        }
-        await _updatePrivacyOptionsStatus();
-      });
-    } catch (error) {
-      debugPrint('🐱 Failed to show privacy options form: $error');
-    }
-  }
-
+  // ============================================================
+  // AD UNIT ID
+  // ============================================================
 
   String _rewardedAdUnitIdForPurpose(String purpose) {
     switch (purpose) {
       case miningStartPurpose:
         return miningRewardedAdUnitId;
+
       case powerBoostPurpose:
         return powerBoostRewardedAdUnitId;
+
       default:
         return miningRewardedAdUnitId;
     }
   }
-
 
   // ============================================================
   // LOAD REWARDED AD
@@ -160,41 +433,77 @@ class HomeAdManager extends ChangeNotifier {
   Future<void> loadRewardedAd(String purpose) async {
     if (_disposed) return;
 
-    final uid = _uid;
-    if (uid == null || uid.isEmpty) {
-      _lastError = 'User is not authenticated.';
+    // Never request an ad before UMP grants permission.
+    final bool allowed = await _canRequestAds();
+
+    if (_disposed) return;
+
+    if (!allowed) {
+      _lastError = 'Ad requests are not allowed by UMP consent.';
       _safeNotify();
-      debugPrint('🐱 Cannot load Rewarded Ad: user not authenticated.');
+
+      debugPrint(
+        '🐱 Rewarded Ad blocked by UMP: $purpose',
+      );
+
       return;
     }
 
-    if (purpose != miningStartPurpose && purpose != powerBoostPurpose) {
+    final uid = _uid;
+
+    if (uid == null || uid.isEmpty) {
+      _lastError = 'User is not authenticated.';
+      _safeNotify();
+
+      debugPrint(
+        '🐱 Cannot load Rewarded Ad: user not authenticated.',
+      );
+
+      return;
+    }
+
+    if (purpose != miningStartPurpose &&
+        purpose != powerBoostPurpose) {
       _lastError = 'Invalid Rewarded Ad purpose.';
       _safeNotify();
-      debugPrint('🐱 Invalid Rewarded Ad purpose: $purpose');
+
+      debugPrint(
+        '🐱 Invalid Rewarded Ad purpose: $purpose',
+      );
+
       return;
     }
 
     if (_rewardedAds.containsKey(purpose)) {
-      debugPrint('🐱 Rewarded Ad already loaded: $purpose');
+      debugPrint(
+        '🐱 Rewarded Ad already loaded: $purpose',
+      );
+
       return;
     }
 
     final existingLoad = _loadingFutures[purpose];
+
     if (existingLoad != null) {
       await existingLoad;
       return;
     }
 
     final completer = Completer<void>();
+
     _loadingFutures[purpose] = completer.future;
     _loadingPurposes.add(purpose);
+
     _lastError = null;
+
     _safeNotify();
 
     final adUnitId = _rewardedAdUnitIdForPurpose(purpose);
-    debugPrint('🐱 Loading Rewarded Ad for $purpose. Ad Unit ID: $adUnitId');
 
+    debugPrint(
+      '🐱 Loading Rewarded Ad for $purpose. '
+      'Ad Unit ID: $adUnitId',
+    );
 
     try {
       await RewardedAd.load(
@@ -205,46 +514,71 @@ class HomeAdManager extends ChangeNotifier {
             if (_disposed) {
               ad.dispose();
             } else {
-              // Keep the two ad purposes separate. A simultaneous load must not
-              // overwrite the other purpose's ad instance.
               final previous = _rewardedAds[purpose];
+
               previous?.dispose();
+
               _rewardedAds[purpose] = ad;
               _lastLoadedPurpose = purpose;
               _lastError = null;
-              debugPrint('🐱 Rewarded Ad loaded successfully: $purpose');
+
+              debugPrint(
+                '🐱 Rewarded Ad loaded successfully: $purpose',
+              );
+
               _safeNotify();
             }
+
             _finishLoading(purpose, completer);
           },
           onAdFailedToLoad: (LoadAdError error) {
             _rewardedAds.remove(purpose)?.dispose();
+
             _lastError = error.message;
-            debugPrint('🐱 Rewarded Ad failed to load ($purpose): $error');
+
+            debugPrint(
+              '🐱 Rewarded Ad failed to load ($purpose): $error',
+            );
+
             _notifyAdLoadError(error.message, error);
+
             _finishLoading(purpose, completer);
           },
         ),
       );
+
     } catch (error) {
       _rewardedAds.remove(purpose)?.dispose();
+
       _lastError = error.toString();
-      debugPrint('🐱 Rewarded Ad load exception ($purpose): $error');
+
+      debugPrint(
+        '🐱 Rewarded Ad load exception ($purpose): $error',
+      );
+
       _finishLoading(purpose, completer);
     }
-
 
     await completer.future;
   }
 
+  // ============================================================
+  // FINISH LOADING
+  // ============================================================
 
-  void _finishLoading(String purpose, Completer<void> completer) {
+  void _finishLoading(
+    String purpose,
+    Completer<void> completer,
+  ) {
     _loadingPurposes.remove(purpose);
     _loadingFutures.remove(purpose);
-    if (!completer.isCompleted) completer.complete();
+
+    if (!completer.isCompleted) {
+      completer.complete();
+    }
+
     _safeNotify();
   }
-
 
   // ============================================================
   // SHOW REWARDED AD
@@ -253,93 +587,174 @@ class HomeAdManager extends ChangeNotifier {
   Future<bool> showRewardedAd(String purpose) async {
     if (_disposed) return false;
 
+    // Check UMP permission again immediately before showing.
+    final bool allowed = await _canRequestAds();
 
-    final uid = _uid;
-    if (uid == null || uid.isEmpty) {
-      debugPrint('🐱 Cannot show Rewarded Ad: user not authenticated.');
+    if (_disposed || !allowed) {
+      debugPrint(
+        '🐱 Cannot show Rewarded Ad: UMP permission unavailable.',
+      );
+
       return false;
     }
 
-    if (purpose != miningStartPurpose && purpose != powerBoostPurpose) {
-      debugPrint('🐱 Invalid Rewarded Ad purpose: $purpose');
+    final uid = _uid;
+
+    if (uid == null || uid.isEmpty) {
+      debugPrint(
+        '🐱 Cannot show Rewarded Ad: user not authenticated.',
+      );
+
+      return false;
+    }
+
+    if (purpose != miningStartPurpose &&
+        purpose != powerBoostPurpose) {
+      debugPrint(
+        '🐱 Invalid Rewarded Ad purpose: $purpose',
+      );
+
       return false;
     }
 
     if (_isShowing) {
-      debugPrint('🐱 Rewarded Ad is already showing.');
+      debugPrint(
+        '🐱 Rewarded Ad is already showing.',
+      );
+
       return false;
     }
 
     final ad = _rewardedAds[purpose];
+
     if (ad == null) {
-      debugPrint('🐱 Rewarded Ad is not ready for purpose: $purpose');
+      debugPrint(
+        '🐱 Rewarded Ad is not ready for purpose: $purpose',
+      );
+
       unawaited(loadRewardedAd(purpose));
+
       return false;
     }
 
     _rewardedAds.remove(purpose);
+
     _isShowing = true;
     _showingPurposes.add(purpose);
+
     _safeNotify();
 
-
     bool rewardEarned = false;
+
     final completer = Completer<bool>();
 
-    debugPrint('🐱 Rewarded Ad purpose: $purpose');
-    debugPrint('🐱 Rewarded Ad UID: $uid');
+    debugPrint(
+      '🐱 Rewarded Ad purpose: $purpose',
+    );
 
+    debugPrint(
+      '🐱 Rewarded Ad UID: $uid',
+    );
 
-    ad.fullScreenContentCallback = FullScreenContentCallback(
+    ad.fullScreenContentCallback =
+        FullScreenContentCallback(
       onAdShowedFullScreenContent: (RewardedAd ad) {
-        debugPrint('🐱 Rewarded Ad shown: $purpose');
+        debugPrint(
+          '🐱 Rewarded Ad shown: $purpose',
+        );
       },
       onAdDismissedFullScreenContent: (RewardedAd ad) {
-        debugPrint('🐱 Rewarded Ad dismissed: $purpose');
+        debugPrint(
+          '🐱 Rewarded Ad dismissed: $purpose',
+        );
+
         ad.dispose();
-        _finishShowing(purpose, rewardEarned, completer);
+
+        _finishShowing(
+          purpose,
+          rewardEarned,
+          completer,
+        );
+
         _notifyAdDismissed(purpose);
       },
-      onAdFailedToShowFullScreenContent: (RewardedAd ad, AdError error) {
-        debugPrint('🐱 Rewarded Ad failed to show ($purpose): $error');
+      onAdFailedToShowFullScreenContent: (
+        RewardedAd ad,
+        AdError error,
+      ) {
+        debugPrint(
+          '🐱 Rewarded Ad failed to show ($purpose): $error',
+        );
+
         ad.dispose();
+
         _notifyAdShowError(error.message, error);
-        _finishShowing(purpose, false, completer);
+
+        _finishShowing(
+          purpose,
+          false,
+          completer,
+        );
       },
       onAdImpression: (RewardedAd ad) {
-        debugPrint('🐱 Rewarded Ad impression: $purpose');
+        debugPrint(
+          '🐱 Rewarded Ad impression: $purpose',
+        );
       },
       onAdClicked: (RewardedAd ad) {
-        debugPrint('🐱 Rewarded Ad clicked: $purpose');
+        debugPrint(
+          '🐱 Rewarded Ad clicked: $purpose',
+        );
       },
       onAdWillDismissFullScreenContent: (RewardedAd ad) {
-        debugPrint('🐱 Rewarded Ad will dismiss: $purpose');
+        debugPrint(
+          '🐱 Rewarded Ad will dismiss: $purpose',
+        );
       },
     );
 
-
     try {
       ad.show(
-        onUserEarnedReward: (AdWithoutView ad, RewardItem reward) {
+        onUserEarnedReward: (
+          AdWithoutView ad,
+          RewardItem reward,
+        ) {
           rewardEarned = true;
-          debugPrint('🐱 Reward earned for $purpose.');
-          debugPrint('🐱 Reward amount: ${reward.amount}');
-          debugPrint('🐱 Reward type: ${reward.type}');
+
+          debugPrint(
+            '🐱 Reward earned for $purpose.',
+          );
+
+          debugPrint(
+            '🐱 Reward amount: ${reward.amount}',
+          );
+
+          debugPrint(
+            '🐱 Reward type: ${reward.type}',
+          );
+
           _notifyReward(purpose);
         },
       );
+
     } catch (error) {
-      debugPrint('🐱 Rewarded Ad show exception ($purpose): $error');
+      debugPrint(
+        '🐱 Rewarded Ad show exception ($purpose): $error',
+      );
+
       try {
         ad.dispose();
       } catch (_) {}
-      _finishShowing(purpose, false, completer);
-    }
 
+      _finishShowing(
+        purpose,
+        false,
+        completer,
+      );
+    }
 
     return completer.future;
   }
-
 
   // ============================================================
   // REWARD CALLBACKS
@@ -352,39 +767,63 @@ class HomeAdManager extends ChangeNotifier {
       } else if (purpose == powerBoostPurpose) {
         onPowerBoostReward?.call();
       }
+
       onRewarded?.call(purpose);
+
     } catch (error) {
-      debugPrint('🐱 Reward callback error: $error');
+      debugPrint(
+        '🐱 Reward callback error: $error',
+      );
     }
   }
 
+  // ============================================================
+  // AD LOAD ERROR CALLBACK
+  // ============================================================
 
-  void _notifyAdLoadError(String message, LoadAdError error) {
+  void _notifyAdLoadError(
+    String message,
+    LoadAdError error,
+  ) {
     try {
       onAdLoadError?.call(message, error);
     } catch (callbackError) {
-      debugPrint('🐱 onAdLoadError callback error: $callbackError');
+      debugPrint(
+        '🐱 onAdLoadError callback error: $callbackError',
+      );
     }
   }
 
+  // ============================================================
+  // AD SHOW ERROR CALLBACK
+  // ============================================================
 
-  void _notifyAdShowError(String message, AdError error) {
+  void _notifyAdShowError(
+    String message,
+    AdError error,
+  ) {
     try {
       onAdShowError?.call(message, error);
     } catch (callbackError) {
-      debugPrint('🐱 onAdShowError callback error: $callbackError');
+      debugPrint(
+        '🐱 onAdShowError callback error: $callbackError',
+      );
     }
   }
 
+  // ============================================================
+  // AD DISMISSED CALLBACK
+  // ============================================================
 
   void _notifyAdDismissed(String purpose) {
     try {
       onAdDismissed?.call(purpose);
     } catch (error) {
-      debugPrint('🐱 onAdDismissed callback error: $error');
+      debugPrint(
+        '🐱 onAdDismissed callback error: $error',
+      );
     }
   }
-
 
   // ============================================================
   // FINISH SHOWING / RELOAD
@@ -399,40 +838,60 @@ class HomeAdManager extends ChangeNotifier {
 
     _isShowing = false;
     _showingPurposes.remove(purpose);
+
     _safeNotify();
 
-    // Reload only the ad that was just consumed. Other purpose ads remain ready.
-    unawaited(loadRewardedAd(purpose));
+    // Reload only the ad that was just consumed.
+    // loadRewardedAd performs a fresh UMP permission check.
+    unawaited(
+      loadRewardedAd(purpose),
+    );
+
     completer.complete(rewardEarned);
   }
-
 
   // ============================================================
   // PRELOAD
   // ============================================================
 
   Future<void> preload(String purpose) async {
-    if (_disposed || _rewardedAds.containsKey(purpose)) return;
+    if (_disposed || _rewardedAds.containsKey(purpose)) {
+      return;
+    }
+
     await loadRewardedAd(purpose);
   }
 
-
   Future<void> preloadBoth() async {
     if (_disposed) return;
-    await Future.wait<void>(<Future<void>>[
-      preload(miningStartPurpose),
-      preload(powerBoostPurpose),
-    ]);
-  }
 
+    final bool allowed = await _canRequestAds();
+
+    if (_disposed || !allowed) {
+      debugPrint(
+        '🐱 UMP blocked rewarded ad preloading.',
+      );
+
+      return;
+    }
+
+    await Future.wait<void>(
+      <Future<void>>[
+        preload(miningStartPurpose),
+        preload(powerBoostPurpose),
+      ],
+    );
+  }
 
   // ============================================================
   // CONVENIENCE METHODS
   // ============================================================
 
-  Future<bool> showMiningStartAd() => showRewardedAd(miningStartPurpose);
-  Future<bool> showPowerBoostAd() => showRewardedAd(powerBoostPurpose);
+  Future<bool> showMiningStartAd() =>
+      showRewardedAd(miningStartPurpose);
 
+  Future<bool> showPowerBoostAd() =>
+      showRewardedAd(powerBoostPurpose);
 
   // ============================================================
   // DISPOSE ADS
@@ -444,11 +903,12 @@ class HomeAdManager extends ChangeNotifier {
         ad.dispose();
       } catch (_) {}
     }
+
     _rewardedAds.clear();
     _lastLoadedPurpose = null;
+
     _safeNotify();
   }
-
 
   // ============================================================
   // SAFE NOTIFY
@@ -456,13 +916,15 @@ class HomeAdManager extends ChangeNotifier {
 
   void _safeNotify() {
     if (_disposed) return;
+
     try {
       notifyListeners();
     } catch (error) {
-      debugPrint('🐱 notifyListeners error: $error');
+      debugPrint(
+        '🐱 notifyListeners error: $error',
+      );
     }
   }
-
 
   // ============================================================
   // DISPOSE
@@ -471,6 +933,7 @@ class HomeAdManager extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+
     _loadingPurposes.clear();
     _loadingFutures.clear();
     _showingPurposes.clear();
@@ -480,8 +943,10 @@ class HomeAdManager extends ChangeNotifier {
         ad.dispose();
       } catch (_) {}
     }
+
     _rewardedAds.clear();
     _isShowing = false;
+
     super.dispose();
   }
 }
