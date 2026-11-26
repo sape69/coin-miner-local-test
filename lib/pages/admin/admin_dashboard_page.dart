@@ -13,6 +13,14 @@ import 'guild_name_migration_page.dart';
 // Varsinaiset tiedot haetaan palvelimelta.
 // Firestorea ei lueta suoraan Flutter-sovelluksesta.
 //
+// Sisältää:
+// - Käyttäjätilastot
+// - Aktiiviset louhijat
+// - Premium Plus -tilaukset
+// - Guild Management
+// - Referral Management
+// - Guild Name Migration
+//
 // ============================================================
 
 class AdminDashboardPage extends StatefulWidget {
@@ -28,8 +36,7 @@ class AdminDashboardPage extends StatefulWidget {
       _AdminDashboardPageState();
 }
 
-class _AdminDashboardPageState
-    extends State<AdminDashboardPage> {
+class _AdminDashboardPageState extends State<AdminDashboardPage> {
   // ==========================================================
   // 🎨 STELLA THEME
   // ==========================================================
@@ -70,10 +77,18 @@ class _AdminDashboardPageState
   int _premiumPlusUsers = 0;
   int _endingSoon = 0;
 
+  int _totalGuilds = 0;
+  int _totalReferrals = 0;
+
+  bool _guildsHasMore = false;
+  bool _referralsHasMore = false;
+
   DateTime? _generatedAt;
 
   List<Map<String, dynamic>> _users = [];
   List<Map<String, dynamic>> _activeMinerList = [];
+  List<Map<String, dynamic>> _guilds = [];
+  List<Map<String, dynamic>> _referrals = [];
 
   // ==========================================================
   // 🌐 LANGUAGE
@@ -107,8 +122,6 @@ class _AdminDashboardPageState
       return false;
     }
 
-    // Pakotetaan uuden ID-tokenin haku.
-    // Näin juuri myönnetty admin-claim päivittyy.
     final IdTokenResult tokenResult =
         await user.getIdTokenResult(true);
 
@@ -141,7 +154,6 @@ class _AdminDashboardPageState
             'You do not have administrator access.',
           );
         });
-
         return;
       }
 
@@ -151,7 +163,7 @@ class _AdminDashboardPageState
           _functions.httpsCallable(
         'getAdminDashboard',
         options: HttpsCallableOptions(
-          timeout: const Duration(seconds: 60),
+          timeout: const Duration(seconds: 120),
         ),
       );
 
@@ -171,11 +183,11 @@ class _AdminDashboardPageState
         throw Exception('Dashboard request failed.');
       }
 
-      final List<Map<String, dynamic>> users =
-          _parseList(data['users']);
+      final Map<String, dynamic> guildManagement =
+          _parseMap(data['guildManagement']);
 
-      final List<Map<String, dynamic>> activeMiners =
-          _parseList(data['activeMinerList']);
+      final Map<String, dynamic> referralManagement =
+          _parseMap(data['referralManagement']);
 
       if (!mounted) return;
 
@@ -185,8 +197,21 @@ class _AdminDashboardPageState
         _premiumPlusUsers = _toInt(data['premiumPlusUsers']);
         _endingSoon = _toInt(data['endingSoon']);
 
-        _users = users;
-        _activeMinerList = activeMiners;
+        _users = _parseList(data['users']);
+        _activeMinerList = _parseList(data['activeMinerList']);
+
+        _totalGuilds = _toInt(guildManagement['totalGuilds']);
+        _guilds = _parseList(guildManagement['guilds']);
+        _guildsHasMore = guildManagement['hasMore'] == true;
+
+        _totalReferrals =
+            _toInt(referralManagement['totalReferrals']);
+
+        _referrals =
+            _parseList(referralManagement['referrals']);
+
+        _referralsHasMore =
+            referralManagement['hasMore'] == true;
 
         _generatedAt = _parseDate(data['generatedAt']);
 
@@ -218,6 +243,8 @@ class _AdminDashboardPageState
         }
       });
     } catch (error) {
+      debugPrint('Admin dashboard error: $error');
+
       if (!mounted) return;
 
       setState(() {
@@ -233,6 +260,14 @@ class _AdminDashboardPageState
   // ==========================================================
   // DATA HELPERS
   // ==========================================================
+
+  Map<String, dynamic> _parseMap(dynamic value) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+
+    return {};
+  }
 
   List<Map<String, dynamic>> _parseList(dynamic value) {
     if (value is! List) {
@@ -339,13 +374,8 @@ class _AdminDashboardPageState
     final bool premium = user['premium'] == true;
     final bool verified = user['premiumVerified'] == true;
 
-    if (premium && verified) {
-      return greenColor;
-    }
-
-    if (premium) {
-      return pinkColor;
-    }
+    if (premium && verified) return greenColor;
+    if (premium) return pinkColor;
 
     return secondaryTextColor;
   }
@@ -435,6 +465,18 @@ class _AdminDashboardPageState
           icon: Icons.timer_rounded,
           color: pinkColor,
         ),
+        _buildSummaryCard(
+          title: _text('Guildit', 'Guilds'),
+          value: _totalGuilds,
+          icon: Icons.groups_rounded,
+          color: purpleColor,
+        ),
+        _buildSummaryCard(
+          title: _text('Kutsusuhteet', 'Referrals'),
+          value: _totalReferrals,
+          icon: Icons.person_add_alt_1_rounded,
+          color: pinkColor,
+        ),
       ],
     );
   }
@@ -467,7 +509,10 @@ class _AdminDashboardPageState
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  _text('Guild-nimien alustus', 'Guild Name Migration'),
+                  _text(
+                    'Guild-nimien alustus',
+                    'Guild Name Migration',
+                  ),
                   style: const TextStyle(
                     color: primaryTextColor,
                     fontWeight: FontWeight.bold,
@@ -494,7 +539,12 @@ class _AdminDashboardPageState
             width: double.infinity,
             child: ElevatedButton.icon(
               icon: const Icon(Icons.settings_rounded),
-              label: Text(_text('Avaa Migration-työkalu', 'Open Migration Tool')),
+              label: Text(
+                _text(
+                  'Avaa Migration-työkalu',
+                  'Open Migration Tool',
+                ),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: purpleColor,
                 foregroundColor: backgroundColor,
@@ -505,7 +555,8 @@ class _AdminDashboardPageState
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const GuildNameMigrationPage(),
+                    builder: (_) =>
+                        const GuildNameMigrationPage(),
                   ),
                 );
               },
@@ -773,6 +824,490 @@ class _AdminDashboardPageState
   }
 
   // ==========================================================
+  // 🐱 GUILD MANAGEMENT
+  // ==========================================================
+
+  Widget _buildGuildManagement() {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: purpleColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: ExpansionTile(
+        iconColor: purpleColor,
+        collapsedIconColor: purpleColor,
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 5,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(
+          12,
+          0,
+          12,
+          12,
+        ),
+        leading: const Icon(
+          Icons.groups_rounded,
+          color: purpleColor,
+          size: 27,
+        ),
+        title: Text(
+          _text('Guild Management', 'Guild Management'),
+          style: const TextStyle(
+            color: primaryTextColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        subtitle: Text(
+          '$_totalGuilds ${_text('Guildia', 'guilds')}',
+          style: const TextStyle(
+            color: secondaryTextColor,
+            fontSize: 12,
+          ),
+        ),
+        children: [
+          if (_guilds.isEmpty)
+            _buildEmptyMessage(
+              _text(
+                'Guildien tietoja ei löytynyt.',
+                'No guilds found.',
+              ),
+            )
+          else
+            ..._guilds.map(_buildGuildCard),
+
+          if (_guildsHasMore)
+            _buildLimitNotice(
+              _text(
+                'Näytetään ensimmäiset 50 Guildia. Lisää Guildien sivutusta voidaan lisätä myöhemmin.',
+                'Showing the first 50 guilds. Additional guild pagination can be added later.',
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuildCard(Map<String, dynamic> guild) {
+    final List<Map<String, dynamic>> members =
+        _parseList(guild['members']);
+
+    final String name =
+        guild['name']?.toString() ?? 'Guild';
+
+    final String leader =
+        guild['leaderUsername']?.toString() ?? '—';
+
+    final String inviteCode =
+        guild['inviteCode']?.toString() ?? '';
+
+    final int memberCount =
+        _toInt(guild['memberCount']);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: purpleColor.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.shield_rounded,
+                color: purpleColor,
+                size: 23,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  name,
+                  style: const TextStyle(
+                    color: primaryTextColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              Text(
+                '$memberCount/20',
+                style: const TextStyle(
+                  color: goldColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildInfo(
+            Icons.person_rounded,
+            '${_text('Johtaja', 'Leader')}: $leader',
+          ),
+          const SizedBox(height: 8),
+          _buildInfo(
+            Icons.calendar_today_rounded,
+            '${_text('Luotu', 'Created')}: '
+            '${_formatDate(guild['createdAt'])}',
+          ),
+          if (inviteCode.isNotEmpty) ...[
+            const SizedBox(height: 9),
+            Row(
+              children: [
+                const Icon(
+                  Icons.vpn_key_rounded,
+                  color: goldColor,
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${_text('Kutsukoodi', 'Invite code')}: $inviteCode',
+                    style: const TextStyle(
+                      color: goldColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: _text('Kopioi', 'Copy'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    _copyInviteCode(inviteCode);
+                  },
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    color: purpleColor,
+                    size: 18,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const Divider(
+            color: secondaryTextColor,
+            height: 22,
+          ),
+          Text(
+            _text('Jäsenet', 'Members'),
+            style: const TextStyle(
+              color: primaryTextColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (members.isEmpty)
+            Text(
+              _text(
+                'Jäsentietoja ei löytynyt.',
+                'No member information found.',
+              ),
+              style: const TextStyle(
+                color: secondaryTextColor,
+                fontSize: 12,
+              ),
+            )
+          else
+            ...members.map(_buildGuildMemberRow),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGuildMemberRow(Map<String, dynamic> member) {
+    final String username =
+        member['username']?.toString() ?? '—';
+
+    final String role =
+        member['role']?.toString() ?? 'member';
+
+    final bool isLeader = role == 'leader';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Icon(
+            isLeader
+                ? Icons.workspace_premium_rounded
+                : Icons.person_outline_rounded,
+            color: isLeader ? goldColor : secondaryTextColor,
+            size: 19,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              username,
+              style: const TextStyle(
+                color: primaryTextColor,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          Text(
+            isLeader
+                ? _text('Johtaja', 'Leader')
+                : _text('Jäsen', 'Member'),
+            style: TextStyle(
+              color: isLeader ? goldColor : secondaryTextColor,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================================
+  // 🔗 REFERRAL MANAGEMENT
+  // ==========================================================
+
+  Widget _buildReferralManagement() {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: pinkColor.withValues(alpha: 0.3),
+        ),
+      ),
+      child: ExpansionTile(
+        iconColor: pinkColor,
+        collapsedIconColor: pinkColor,
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 5,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(
+          12,
+          0,
+          12,
+          12,
+        ),
+        leading: const Icon(
+          Icons.person_add_alt_1_rounded,
+          color: pinkColor,
+          size: 27,
+        ),
+        title: Text(
+          _text('Referral Management', 'Referral Management'),
+          style: const TextStyle(
+            color: primaryTextColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 15,
+          ),
+        ),
+        subtitle: Text(
+          '$_totalReferrals ${_text('kutsusuhdetta', 'referrals')}',
+          style: const TextStyle(
+            color: secondaryTextColor,
+            fontSize: 12,
+          ),
+        ),
+        children: [
+          if (_referrals.isEmpty)
+            _buildEmptyMessage(
+              _text(
+                'Kutsusuhteita ei löytynyt.',
+                'No referral relationships found.',
+              ),
+            )
+          else
+            ..._referrals.map(_buildReferralCard),
+
+          if (_referralsHasMore)
+            _buildLimitNotice(
+              _text(
+                'Näytetään ensimmäiset 100 kutsusuhdetta.',
+                'Showing the first 100 referral relationships.',
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReferralCard(Map<String, dynamic> referral) {
+    final String referrer =
+        referral['referrerUsername']?.toString() ?? '—';
+
+    final String referred =
+        referral['referredUsername']?.toString() ?? '—';
+
+    final String referralCode =
+        referral['referralCode']?.toString() ?? '';
+
+    final double bonus =
+        _toDouble(referral['referralBonusTotal']);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 11),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(
+          color: pinkColor.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.link_rounded,
+                color: pinkColor,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  referrer,
+                  style: const TextStyle(
+                    color: primaryTextColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: 9,
+              top: 5,
+              bottom: 5,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 2,
+                  height: 20,
+                  color: pinkColor.withValues(alpha: 0.5),
+                ),
+                const SizedBox(width: 10),
+                const Icon(
+                  Icons.arrow_downward_rounded,
+                  color: pinkColor,
+                  size: 17,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    referred,
+                    style: const TextStyle(
+                      color: secondaryTextColor,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(
+            color: secondaryTextColor,
+            height: 18,
+          ),
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            children: [
+              _buildInfo(
+                Icons.calendar_today_rounded,
+                _formatDate(referral['createdAt']),
+              ),
+              _buildInfo(
+                Icons.account_balance_wallet_rounded,
+                '${_formatNumber(bonus)} STL',
+              ),
+            ],
+          ),
+          if (referralCode.isNotEmpty) ...[
+            const SizedBox(height: 9),
+            _buildInfo(
+              Icons.vpn_key_rounded,
+              '${_text('Koodi', 'Code')}: $referralCode',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ==========================================================
+  // COPY INVITE CODE
+  // ==========================================================
+
+  void _copyInviteCode(String code) {
+    // Clipboard is provided by Flutter services.
+    // Import is kept local to this action.
+    _copyText(code);
+  }
+
+  Future<void> _copyText(String value) async {
+    await Clipboard.setData(
+      ClipboardData(text: value),
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _text(
+            'Kutsukoodi kopioitu.',
+            'Invite code copied.',
+          ),
+        ),
+        backgroundColor: surfaceColor,
+      ),
+    );
+  }
+
+  // ==========================================================
+  // LIMIT NOTICE
+  // ==========================================================
+
+  Widget _buildLimitNotice(String message) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            color: goldColor,
+            size: 17,
+          ),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: secondaryTextColor,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================================
   // 🚫 ERROR VIEW
   // ==========================================================
 
@@ -876,60 +1411,29 @@ class _AdminDashboardPageState
                         30,
                       ),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: surfaceColor,
-                            borderRadius: BorderRadius.circular(17),
-                            border: Border.all(
-                              color: goldColor.withValues(
-                                alpha: 0.35,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.shield_rounded,
-                                color: goldColor,
-                                size: 27,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _text(
-                                        'Ylläpitäjän näkymä',
-                                        'Administrator dashboard',
-                                      ),
-                                      style: const TextStyle(
-                                        color: primaryTextColor,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      _text(
-                                        'Palvelimelta haetut tiedot',
-                                        'Data retrieved from server',
-                                      ),
-                                      style: const TextStyle(
-                                        color: secondaryTextColor,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
+                        _buildAdminHeader(),
                         _buildGuildMigrationCard(),
+                        const SizedBox(height: 18),
                         _buildSummary(),
+
+                        _buildSectionTitle(
+                          _text(
+                            'Guild Management',
+                            'Guild Management',
+                          ),
+                          Icons.groups_rounded,
+                        ),
+                        _buildGuildManagement(),
+
+                        _buildSectionTitle(
+                          _text(
+                            'Referral Management',
+                            'Referral Management',
+                          ),
+                          Icons.person_add_alt_1_rounded,
+                        ),
+                        _buildReferralManagement(),
+
                         _buildSectionTitle(
                           _text(
                             'Aktiiviset louhijat',
@@ -951,6 +1455,7 @@ class _AdminDashboardPageState
                               showMiningStatus: true,
                             ),
                           ),
+
                         _buildSectionTitle(
                           _text(
                             'Käyttäjät (50 uusinta)',
@@ -972,6 +1477,7 @@ class _AdminDashboardPageState
                               showMiningStatus: true,
                             ),
                           ),
+
                         if (_generatedAt != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
@@ -988,6 +1494,61 @@ class _AdminDashboardPageState
                       ],
                     ),
                   ),
+      ),
+    );
+  }
+
+  // ==========================================================
+  // ADMIN HEADER
+  // ==========================================================
+
+  Widget _buildAdminHeader() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: goldColor.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.shield_rounded,
+            color: goldColor,
+            size: 27,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _text(
+                    'Ylläpitäjän näkymä',
+                    'Administrator dashboard',
+                  ),
+                  style: const TextStyle(
+                    color: primaryTextColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _text(
+                    'Palvelimelta haetut tiedot',
+                    'Data retrieved from server',
+                  ),
+                  style: const TextStyle(
+                    color: secondaryTextColor,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
