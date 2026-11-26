@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../localization.dart';
-import '../services/analytics_service.dart';
 import 'register_page.dart';
 
 // ============================================================
@@ -303,16 +302,6 @@ class _LoginPageState extends State<LoginPage> {
         email: email,
         password: password,
       );
-
-      // Analytics is non-critical.
-      // An analytics failure must never block login.
-      try {
-        await AnalyticsService.logLogin();
-      } catch (error) {
-        debugPrint(
-          'Analytics login event error: $error',
-        );
-      }
     } on FirebaseAuthException catch (error) {
       debugPrint(
         'Firebase login error: '
