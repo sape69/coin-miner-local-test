@@ -57,12 +57,6 @@ The application uses Firebase and Google Mobile Ads services.
 
 Users should review the application's published privacy policy for information about personal data, advertising, and account-related information.
 
-## Contact and Project
-
-GitHub repository:
-
-https://github.com/sape69/coin-miner-local-test
-
 ## Disclaimer
 
 Stelluriini is an application with a virtual mining experience. Mining progress shown in the application should not be interpreted as guaranteed financial returns or guaranteed cryptocurrency earnings.
