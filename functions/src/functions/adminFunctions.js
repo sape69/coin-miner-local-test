@@ -12,13 +12,15 @@
 // - Firebase Custom Claim: admin === true vaaditaan.
 // - Firestore-sääntöjä ei avata Flutter-sovellukselle.
 //
-// Käyttäjänimen hakujärjestys:
-// 1. Firestore username
-// 2. Firestore displayName
-// 3. Firebase Authentication displayName
-// 4. Lyhennetty UID
+// Sisältää:
+// - Käyttäjätilastot
+// - Premium Plus -tilastot
+// - Aktiiviset louhijat
+// - Guild Management
+// - Referral Management
 //
 // Sähköpostiosoitteita ei palauteta hallintanäkymään.
+//
 // ============================================================
 
 const {
@@ -36,8 +38,13 @@ const {
 } = require("../firebase/firebase");
 
 const REGION = "us-central1";
+
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 100;
+
+const GUILD_PAGE_SIZE = 50;
+const REFERRAL_PAGE_SIZE = 100;
+
 const ENDING_SOON_MS = 60 * 60 * 1000;
 
 // ============================================================
@@ -47,18 +54,34 @@ const ENDING_SOON_MS = 60 * 60 * 1000;
 function toDate(value) {
   if (!value) return null;
 
-  if (value instanceof Date) {
-    return Number.isFinite(value.getTime()) ? value : null;
-  }
+  try {
+    if (value instanceof Date) {
+      return Number.isFinite(value.getTime())
+        ? value
+        : null;
+    }
 
-  if (typeof value.toDate === "function") {
-    const date = value.toDate();
-    return Number.isFinite(date.getTime()) ? date : null;
-  }
+    if (typeof value.toDate === "function") {
+      const date = value.toDate();
 
-  if (typeof value === "number" || typeof value === "string") {
-    const date = new Date(value);
-    return Number.isFinite(date.getTime()) ? date : null;
+      return date instanceof Date &&
+          Number.isFinite(date.getTime())
+        ? date
+        : null;
+    }
+
+    if (
+      typeof value === "number" ||
+      typeof value === "string"
+    ) {
+      const date = new Date(value);
+
+      return Number.isFinite(date.getTime())
+        ? date
+        : null;
+    }
+  } catch (_) {
+    return null;
   }
 
   return null;
@@ -66,11 +89,12 @@ function toDate(value) {
 
 function toIso(value) {
   const date = toDate(value);
+
   return date ? date.toISOString() : null;
 }
 
 // ============================================================
-// NUMBER HELPER
+// NUMBER HELPERS
 // ============================================================
 
 function safeNumber(value, fallback = 0) {
@@ -110,7 +134,7 @@ function cleanName(value) {
     return "";
   }
 
-  return value.trim();
+  return value.trim().slice(0, 40);
 }
 
 function fallbackUsername(uid) {
@@ -125,22 +149,71 @@ function fallbackUsername(uid) {
 }
 
 // ============================================================
-// FIREBASE AUTH DISPLAY NAME
+// USER PROFILE CACHE
 // ============================================================
 
-async function getAuthDisplayName(uid) {
-  try {
-    const userRecord = await auth.getUser(uid);
+const userInfoCache = new Map();
 
-    return cleanName(userRecord.displayName);
-  } catch (error) {
-    console.warn(
-      `Could not read Auth displayName for user ${uid}:`,
-      error.code || error.message
-    );
-
-    return "";
+async function getUserInfo(uid) {
+  if (
+    typeof uid !== "string" ||
+    !uid.trim()
+  ) {
+    return {
+      uid: "",
+      username: "Tuntematon käyttäjä",
+    };
   }
+
+  const safeUid = uid.trim();
+
+  if (userInfoCache.has(safeUid)) {
+    return userInfoCache.get(safeUid);
+  }
+
+  const promise = (async () => {
+    const userSnapshot = await db
+      .collection("users")
+      .doc(safeUid)
+      .get();
+
+    const data = userSnapshot.exists
+      ? userSnapshot.data() || {}
+      : {};
+
+    let username =
+      cleanName(data.username) ||
+      cleanName(data.displayName) ||
+      cleanName(data.name);
+
+    if (!username) {
+      try {
+        const userRecord = await auth.getUser(safeUid);
+
+        username = cleanName(
+          userRecord.displayName
+        );
+      } catch (error) {
+        console.warn(
+          `Could not read Auth displayName for user ${safeUid}:`,
+          error.code || error.message
+        );
+      }
+    }
+
+    if (!username) {
+      username = fallbackUsername(safeUid);
+    }
+
+    return {
+      uid: safeUid,
+      username,
+    };
+  })();
+
+  userInfoCache.set(safeUid, promise);
+
+  return promise;
 }
 
 // ============================================================
@@ -171,10 +244,13 @@ function buildUserRow(
   const username =
     cleanName(data.username) ||
     cleanName(data.displayName) ||
+    cleanName(data.name) ||
     cleanName(authDisplayName) ||
     fallbackUsername(document.id);
 
   return {
+    uid: document.id,
+
     username,
     displayName: username,
 
@@ -207,18 +283,6 @@ function buildUserRow(
 // ============================================================
 // RESOLVE USER ROWS BY UID
 // ============================================================
-//
-// Jokainen käyttäjä käsitellään UID-avaimella.
-//
-// Sama käyttäjä voi esiintyä sekä käyttäjälistassa
-// että aktiivisten louhijoiden listassa.
-//
-// Nimi haetaan Firebase Authista vain, jos Firestoresta
-// ei löydy username- tai displayName-arvoa.
-//
-// Palautetaan Map, jossa avain on aina dokumentin UID.
-// Näin käyttäjien nimet eivät voi sekoittua.
-// ============================================================
 
 async function buildUserRowsByUid(documents, nowMs) {
   const uniqueDocuments = new Map();
@@ -236,14 +300,26 @@ async function buildUserRowsByUid(documents, nowMs) {
 
     const firestoreName =
       cleanName(data.username) ||
-      cleanName(data.displayName);
+      cleanName(data.displayName) ||
+      cleanName(data.name);
 
     lookups.push(
       (async () => {
         let authDisplayName = "";
 
         if (!firestoreName) {
-          authDisplayName = await getAuthDisplayName(uid);
+          try {
+            const userRecord = await auth.getUser(uid);
+
+            authDisplayName = cleanName(
+              userRecord.displayName
+            );
+          } catch (error) {
+            console.warn(
+              `Could not read Auth displayName for user ${uid}:`,
+              error.code || error.message
+            );
+          }
         }
 
         const row = buildUserRow(
@@ -263,14 +339,258 @@ async function buildUserRowsByUid(documents, nowMs) {
 }
 
 // ============================================================
+// GUILD MANAGEMENT
+// ============================================================
+
+async function buildGuildManagement() {
+  const guildsCollection = db.collection("guilds");
+
+  const [
+    guildCountResult,
+    guildsSnapshot,
+  ] = await Promise.all([
+    guildsCollection.count().get(),
+
+    guildsCollection
+      .orderBy("createdAt", "desc")
+      .limit(GUILD_PAGE_SIZE)
+      .get(),
+  ]);
+
+  const guilds = await Promise.all(
+    guildsSnapshot.docs.map(async (guildDocument) => {
+      const guildData = guildDocument.data() || {};
+
+      const guildId = guildDocument.id;
+
+      const leaderUid =
+        typeof guildData.leaderUid === "string"
+          ? guildData.leaderUid.trim()
+          : "";
+
+      const membersSnapshot = await guildsCollection
+        .doc(guildId)
+        .collection("members")
+        .limit(20)
+        .get();
+
+      const memberRows = await Promise.all(
+        membersSnapshot.docs.map(async (memberDocument) => {
+          const memberData =
+            memberDocument.data() || {};
+
+          const uid =
+            typeof memberData.uid === "string" &&
+            memberData.uid.trim()
+              ? memberData.uid.trim()
+              : memberDocument.id;
+
+          const userInfo = await getUserInfo(uid);
+
+          return {
+            uid,
+            username: userInfo.username,
+
+            role:
+              typeof memberData.role === "string"
+                ? memberData.role
+                : "member",
+
+            joinedAt: toIso(memberData.joinedAt),
+            lastActiveAt: toIso(memberData.lastActiveAt),
+          };
+        })
+      );
+
+      const leaderInfo = leaderUid
+        ? await getUserInfo(leaderUid)
+        : {
+            uid: "",
+            username: "Tuntematon käyttäjä",
+          };
+
+      return {
+        guildId,
+
+        name:
+          typeof guildData.name === "string"
+            ? guildData.name
+            : "Nimetön Guild",
+
+        leaderUid,
+        leaderUsername: leaderInfo.username,
+
+        inviteCode:
+          typeof guildData.inviteCode === "string"
+            ? guildData.inviteCode
+            : "",
+
+        memberCount: safeNumber(
+          guildData.memberCount,
+          membersSnapshot.size
+        ),
+
+        createdAt: toIso(guildData.createdAt),
+        updatedAt: toIso(guildData.updatedAt),
+
+        members: memberRows,
+      };
+    })
+  );
+
+  return {
+    totalGuilds: guildCountResult.data().count,
+
+    returnedGuilds: guilds.length,
+
+    pageSize: GUILD_PAGE_SIZE,
+
+    hasMore: guildCountResult.data().count > guilds.length,
+
+    guilds,
+  };
+}
+
+// ============================================================
+// REFERRAL MANAGEMENT
+// ============================================================
+//
+// Varsinaiset referral-suhteet tallennetaan:
+//
+// referrals/{referredUid}
+//
+// Bonuskäsittelyn dokumentit tallennetaan samaan
+// kokoelmaan, mutta niissä ei ole
+// referralBonusTotalInitialized-kenttää.
+//
+// Tällä ehdolla erotellaan varsinaiset kutsusuhteet.
+//
+// ============================================================
+
+async function buildReferralManagement() {
+  const referralsCollection = db.collection("referrals");
+
+  const relationshipQuery = referralsCollection
+    .where(
+      "referralBonusTotalInitialized",
+      "==",
+      true
+    );
+
+  const [
+    referralCountResult,
+    referralsSnapshot,
+  ] = await Promise.all([
+    relationshipQuery.count().get(),
+
+    relationshipQuery
+      .orderBy("createdAt", "desc")
+      .limit(REFERRAL_PAGE_SIZE)
+      .get(),
+  ]);
+
+  const referralRows = await Promise.all(
+    referralsSnapshot.docs.map(async (relationshipDocument) => {
+      const data = relationshipDocument.data() || {};
+
+      const referredUid =
+        typeof data.referredUid === "string" &&
+        data.referredUid.trim()
+          ? data.referredUid.trim()
+          : relationshipDocument.id;
+
+      const referrerUid =
+        typeof data.referrerUid === "string"
+          ? data.referrerUid.trim()
+          : "";
+
+      const [
+        referredUser,
+        referrerUser,
+      ] = await Promise.all([
+        getUserInfo(referredUid),
+        getUserInfo(referrerUid),
+      ]);
+
+      return {
+        referredUid,
+        referredUsername: referredUser.username,
+
+        referrerUid,
+        referrerUsername: referrerUser.username,
+
+        referralCode:
+          typeof data.referralCode === "string"
+            ? data.referralCode
+            : "",
+
+        createdAt: toIso(data.createdAt),
+
+        referralBonusTotal: safeNumber(
+          data.referralBonusTotal,
+          0
+        ),
+
+        referralBonusTotalInitialized:
+          data.referralBonusTotalInitialized === true,
+      };
+    })
+  );
+
+  const referrerCounts = new Map();
+
+  for (const referral of referralRows) {
+    if (!referral.referrerUid) {
+      continue;
+    }
+
+    const currentCount =
+      referrerCounts.get(referral.referrerUid) || 0;
+
+    referrerCounts.set(
+      referral.referrerUid,
+      currentCount + 1
+    );
+  }
+
+  const referrals = referralRows.map((referral) => ({
+    ...referral,
+
+    referrerReferralCount:
+      referrerCounts.get(referral.referrerUid) || 0,
+  }));
+
+  const uniqueReferrers = new Set(
+    referralRows
+      .map((referral) => referral.referrerUid)
+      .filter(Boolean)
+  );
+
+  return {
+    totalReferrals: referralCountResult.data().count,
+
+    returnedReferrals: referrals.length,
+
+    totalReferrersInReturnedPage: uniqueReferrers.size,
+
+    pageSize: REFERRAL_PAGE_SIZE,
+
+    hasMore:
+      referralCountResult.data().count > referrals.length,
+
+    referrals,
+  };
+}
+
+// ============================================================
 // ADMIN DASHBOARD CALLABLE FUNCTION
 // ============================================================
 
 const getAdminDashboard = onCall(
   {
     region: REGION,
-    timeoutSeconds: 60,
-    memory: "256MiB",
+    timeoutSeconds: 120,
+    memory: "512MiB",
   },
   async (request) => {
     requireAdmin(request);
@@ -342,6 +662,8 @@ const getAdminDashboard = onCall(
         activeMinersResult,
         activeMinersSnapshot,
         endingSoonResult,
+        guildManagement,
+        referralManagement,
       ] = await Promise.all([
         usersQuery.get(),
 
@@ -356,6 +678,10 @@ const getAdminDashboard = onCall(
           .get(),
 
         endingSoonQuery.count().get(),
+
+        buildGuildManagement(),
+
+        buildReferralManagement(),
       ]);
 
       // ------------------------------------------------------
@@ -416,6 +742,18 @@ const getAdminDashboard = onCall(
         pageSize,
 
         users,
+
+        // ----------------------------------------------------
+        // GUILD MANAGEMENT
+        // ----------------------------------------------------
+
+        guildManagement,
+
+        // ----------------------------------------------------
+        // REFERRAL MANAGEMENT
+        // ----------------------------------------------------
+
+        referralManagement,
       };
     } catch (error) {
       console.error(
