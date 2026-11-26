@@ -1260,22 +1260,69 @@ function getQueryValue(
   query,
   key,
 ) {
-  const value =
-    query?.[key];
+  const values =
+    query.getAll(key);
 
+  // Reject duplicate parameters instead of silently choosing one.
   if (
-    Array.isArray(value)
+    values.length > 1
   ) {
-    return value.length === 1
-      ? normalizeString(
-          value[0],
-        )
-      : "";
+    throw createError(
+      "ADMOB_DUPLICATE_PARAMETER",
+      `AdMob callback contains a duplicate ${key} parameter.`,
+    );
   }
 
-  return normalizeString(
-    value,
-  );
+  return values.length === 1
+    ? normalizeString(values[0])
+    : "";
+}
+
+// ============================================================
+// 🔎 PARSE VERIFIED RAW QUERY
+// ============================================================
+//
+// The query is parsed from the exact raw query string whose
+// signature was verified. URLSearchParams performs standard
+// query decoding (including "+" as a space), matching the
+// normal HTTP query parsing behavior.
+//
+// No values are taken from the separately parsed request object.
+// ============================================================
+
+function parseVerifiedQueryString(
+  rawQueryString,
+) {
+  if (
+    typeof rawQueryString !== "string" ||
+    !rawQueryString
+  ) {
+    throw createError(
+      "ADMOB_QUERY_STRING_MISSING",
+      "AdMob verified query string is missing.",
+    );
+  }
+
+  if (
+    rawQueryString.length >
+    MAX_QUERY_STRING_LENGTH
+  ) {
+    throw createError(
+      "ADMOB_QUERY_STRING_TOO_LARGE",
+      "AdMob query string is too large.",
+    );
+  }
+
+  try {
+    return new URLSearchParams(
+      rawQueryString,
+    );
+  } catch (_) {
+    throw createError(
+      "ADMOB_QUERY_STRING_INVALID",
+      "AdMob verified query string could not be parsed.",
+    );
+  }
 }
 
 // ============================================================
@@ -1615,12 +1662,19 @@ async function verifyAdMobCallback(
     );
 
   // ----------------------------------------------------------
-  // 2. PARSED QUERY
+  // 2. PARSE THE EXACT VERIFIED QUERY
+  // ----------------------------------------------------------
+  //
+  // Use the raw query string that was just cryptographically
+  // verified. This avoids using a separately parsed request
+  // representation for reward validation.
+  //
   // ----------------------------------------------------------
 
   const query =
-    req.query ||
-    {};
+    parseVerifiedQueryString(
+      cryptographicResult.rawQueryString,
+    );
 
   const adNetwork =
     getQueryValue(
