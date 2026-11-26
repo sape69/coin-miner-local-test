@@ -600,6 +600,52 @@ function createPowerBoost({
             const newAdsToday = oldAds + 1;
 
             // --------------------------------------------------
+            // ADMOB REWARD CLAIM
+            // --------------------------------------------------
+            //
+            // Mark the verified AdMob reward as consumed in the
+            // same Firestore transaction as the Power Boost.
+            // This prevents the same SSV reward from being reused.
+            //
+            // Premium users and ADMOB_TEST_MODE do not have an
+            // AdMob reward document to claim.
+            //
+            // --------------------------------------------------
+
+            if (
+              rewardRef &&
+              !premiumActive &&
+              ADMOB_TEST_MODE !== true
+            ) {
+              transaction.update(
+                rewardRef,
+                {
+                  powerBoostClaimed: true,
+
+                  powerBoostClaimedAt:
+                    FieldValue.serverTimestamp(),
+
+                  powerBoostClaimedBy:
+                    uid,
+
+                  powerBoostTransactionId:
+                    authoritativeId,
+
+                  rewardConsumed: true,
+
+                  consumedAt:
+                    FieldValue.serverTimestamp(),
+
+                  consumedBy:
+                    uid,
+
+                  updatedAt:
+                    FieldValue.serverTimestamp(),
+                }
+              );
+            }
+
+            // --------------------------------------------------
             // USER UPDATE
             // --------------------------------------------------
 
