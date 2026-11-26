@@ -1,7 +1,6 @@
 
 import 'dart:async';
 
-import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -21,16 +20,12 @@ import 'services/mining_notification_service.dart';
 // 5. Optional services initialize after the first UI frame.
 //
 // App Check enforcement is NOT enabled here.
-// This client starts sending App Check tokens, but Firebase services
-// are not blocked for users without valid tokens until enforcement
-// is enabled separately in Firebase Console.
 //
 // ============================================================
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Open Flutter UI immediately.
   runApp(
     const StelluriiniBootstrapApp(),
   );
@@ -41,20 +36,6 @@ Future<void> main() async {
 // ============================================================
 
 Future<void> initializeBackgroundServices() async {
-  // GOOGLE ANALYTICS
-  try {
-    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
-
-    debugPrint(
-      '🐱 Stelluriini: Google Analytics initialized.',
-    );
-  } catch (error, stackTrace) {
-    debugPrint(
-      '🐱 Stelluriini: Google Analytics error: $error',
-    );
-    debugPrintStack(stackTrace: stackTrace);
-  }
-
   // MINING NOTIFICATIONS
   try {
     await MiningNotificationService.instance.initialize();
@@ -93,7 +74,6 @@ class _StelluriiniBootstrapAppState
   void initState() {
     super.initState();
 
-    // Firebase initialization starts after Flutter UI is launched.
     unawaited(
       _initializeFirebase(),
     );
@@ -108,9 +88,6 @@ class _StelluriiniBootstrapAppState
       );
 
       // APP CHECK - PLAY INTEGRITY
-      //
-      // App Check is activated after Firebase initialization.
-      // Enforcement remains disabled in Firebase Console for now.
       try {
         await FirebaseAppCheck.instance.activate(
           providerAndroid: const AndroidPlayIntegrityProvider(),
@@ -120,8 +97,6 @@ class _StelluriiniBootstrapAppState
           '🐱 Stelluriini: Firebase App Check activated (Play Integrity).',
         );
       } catch (error, stackTrace) {
-        // App Check activation failure must not crash the app while
-        // enforcement is still disabled.
         debugPrint(
           '🐱 Stelluriini: App Check activation error: $error',
         );
@@ -346,19 +321,12 @@ class _StelluriiniAppState extends State<StelluriiniApp> {
 
   static const String _languageKey = 'stelluriini_language';
 
-  // ANALYTICS
-  late final FirebaseAnalyticsObserver _analyticsObserver =
-      FirebaseAnalyticsObserver(
-    analytics: FirebaseAnalytics.instance,
-  );
-
   @override
   void initState() {
     super.initState();
 
     _loadLanguage();
 
-    // Initialize optional services after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(
         initializeBackgroundServices(),
@@ -420,9 +388,6 @@ class _StelluriiniAppState extends State<StelluriiniApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      navigatorObservers: <NavigatorObserver>[
-        _analyticsObserver,
-      ],
       debugShowCheckedModeBanner: false,
       title: 'Stelluriini',
       theme: ThemeData(
