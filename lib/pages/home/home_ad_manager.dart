@@ -7,7 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class HomeAdManager extends ChangeNotifier {
   // ============================================================
-  // 🐱 STELLURIINI - HOME AD MANAGER + UMP PRIVACY
+  // 🐱 STELLURIINI - HOME AD MANAGER + UMP PRIVACY + SSV
   // ============================================================
 
   static const String miningRewardedAdUnitId =
@@ -97,10 +97,6 @@ class HomeAdManager extends ChangeNotifier {
   // INITIALIZATION + UMP CONSENT
   // ============================================================
 
-  /// Starts UMP consent handling.
-  ///
-  /// Consent information is refreshed on every app launch.
-  /// Ads are initialized only when UMP allows ad requests.
   Future<void> initialize() {
     if (_disposed) {
       return Future<void>.value();
@@ -140,11 +136,7 @@ class HomeAdManager extends ChangeNotifier {
         },
       );
 
-      // Google recommends checking cached consent immediately after
-      // requesting the update. This can allow ads using a valid
-      // consent decision from the previous session.
       await _requestAdsIfAllowed();
-
     } catch (error, stackTrace) {
       debugPrint(
         '🐱 UMP initialization error: $error',
@@ -152,8 +144,6 @@ class HomeAdManager extends ChangeNotifier {
 
       debugPrintStack(stackTrace: stackTrace);
 
-      // If the update fails, UMP may still have valid consent
-      // information from the previous session.
       await _requestAdsIfAllowed();
     }
   }
@@ -166,7 +156,6 @@ class HomeAdManager extends ChangeNotifier {
     if (_disposed) return;
 
     try {
-      // Load and show any consent form required by AdMob.
       await ConsentForm.loadAndShowConsentFormIfRequired(
         (FormError? error) {
           if (error != null) {
@@ -188,9 +177,7 @@ class HomeAdManager extends ChangeNotifier {
 
       if (_disposed) return;
 
-      // Check permission again after consent gathering.
       await _requestAdsIfAllowed();
-
     } catch (error, stackTrace) {
       debugPrint(
         '🐱 UMP consent form processing error: $error',
@@ -198,8 +185,6 @@ class HomeAdManager extends ChangeNotifier {
 
       debugPrintStack(stackTrace: stackTrace);
 
-      // A form error does not automatically mean that previously
-      // granted consent is invalid.
       await _requestAdsIfAllowed();
     }
   }
@@ -219,8 +204,6 @@ class HomeAdManager extends ChangeNotifier {
 
     if (_disposed) return;
 
-    // Google recommends checking canRequestAds even when the
-    // consent information update fails.
     await _requestAdsIfAllowed();
   }
 
@@ -246,7 +229,6 @@ class HomeAdManager extends ChangeNotifier {
       );
 
       _safeNotify();
-
     } catch (error, stackTrace) {
       debugPrint(
         '🐱 Privacy options status error: $error',
@@ -292,10 +274,7 @@ class HomeAdManager extends ChangeNotifier {
 
       if (_disposed) return;
 
-      // The user may have changed their consent choices.
-      // Re-check permission before loading or requesting ads.
       await _requestAdsIfAllowed();
-
     } catch (error, stackTrace) {
       debugPrint(
         '🐱 Failed to show privacy options form: $error',
@@ -376,8 +355,6 @@ class HomeAdManager extends ChangeNotifier {
         '🐱 UMP: Ad requests are currently not allowed.',
       );
 
-      // Remove ads already loaded into memory if permission
-      // is no longer available.
       if (_rewardedAds.isNotEmpty) {
         disposeRewardedAd();
       }
@@ -394,9 +371,7 @@ class HomeAdManager extends ChangeNotifier {
 
       if (_disposed) return;
 
-      // Preload only after the UMP permission check succeeds.
       await preloadBoth();
-
     } catch (error, stackTrace) {
       debugPrint(
         '🐱 AdMob startup error: $error',
@@ -427,13 +402,26 @@ class HomeAdManager extends ChangeNotifier {
   }
 
   // ============================================================
+  // SSV OPTIONS
+  // ============================================================
+
+  ServerSideVerificationOptions _serverSideOptions(
+    String uid,
+    String purpose,
+  ) {
+    return ServerSideVerificationOptions(
+      userId: uid,
+      customData: '$uid:$purpose',
+    );
+  }
+
+  // ============================================================
   // LOAD REWARDED AD
   // ============================================================
 
   Future<void> loadRewardedAd(String purpose) async {
     if (_disposed) return;
 
-    // Never request an ad before UMP grants permission.
     final bool allowed = await _canRequestAds();
 
     if (_disposed) return;
@@ -505,15 +493,38 @@ class HomeAdManager extends ChangeNotifier {
       'Ad Unit ID: $adUnitId',
     );
 
+    debugPrint(
+      '🐱 SSV userId: $uid',
+    );
+
+    debugPrint(
+      '🐱 SSV customData: $uid:$purpose',
+    );
+
     try {
       await RewardedAd.load(
         adUnitId: adUnitId,
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: (RewardedAd ad) {
+          onAdLoaded: (RewardedAd ad) async {
             if (_disposed) {
               ad.dispose();
-            } else {
+              _finishLoading(purpose, completer);
+              return;
+            }
+
+            try {
+              // Configure SSV before making the ad available.
+              await ad.setServerSideOptions(
+                _serverSideOptions(uid, purpose),
+              );
+
+              if (_disposed) {
+                ad.dispose();
+                _finishLoading(purpose, completer);
+                return;
+              }
+
               final previous = _rewardedAds[purpose];
 
               previous?.dispose();
@@ -523,10 +534,35 @@ class HomeAdManager extends ChangeNotifier {
               _lastError = null;
 
               debugPrint(
-                '🐱 Rewarded Ad loaded successfully: $purpose',
+                '🐱 Rewarded Ad loaded with SSV: $purpose',
+              );
+
+              debugPrint(
+                '🐱 SSV configuration applied successfully.',
               );
 
               _safeNotify();
+            } catch (error, stackTrace) {
+              ad.dispose();
+
+              _lastError =
+                  'Failed to configure AdMob SSV: $error';
+
+              debugPrint(
+                '❌ Failed to configure AdMob SSV ($purpose): $error',
+              );
+
+              debugPrintStack(stackTrace: stackTrace);
+
+              _notifyAdLoadError(
+                _lastError!,
+                LoadAdError(
+                  0,
+                  'SSV_CONFIGURATION_FAILED',
+                  _lastError!,
+                  null,
+                ),
+              );
             }
 
             _finishLoading(purpose, completer);
@@ -546,7 +582,6 @@ class HomeAdManager extends ChangeNotifier {
           },
         ),
       );
-
     } catch (error) {
       _rewardedAds.remove(purpose)?.dispose();
 
@@ -587,7 +622,6 @@ class HomeAdManager extends ChangeNotifier {
   Future<bool> showRewardedAd(String purpose) async {
     if (_disposed) return false;
 
-    // Check UMP permission again immediately before showing.
     final bool allowed = await _canRequestAds();
 
     if (_disposed || !allowed) {
@@ -736,7 +770,6 @@ class HomeAdManager extends ChangeNotifier {
           _notifyReward(purpose);
         },
       );
-
     } catch (error) {
       debugPrint(
         '🐱 Rewarded Ad show exception ($purpose): $error',
@@ -769,7 +802,6 @@ class HomeAdManager extends ChangeNotifier {
       }
 
       onRewarded?.call(purpose);
-
     } catch (error) {
       debugPrint(
         '🐱 Reward callback error: $error',
@@ -841,8 +873,6 @@ class HomeAdManager extends ChangeNotifier {
 
     _safeNotify();
 
-    // Reload only the ad that was just consumed.
-    // loadRewardedAd performs a fresh UMP permission check.
     unawaited(
       loadRewardedAd(purpose),
     );
