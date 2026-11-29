@@ -84,7 +84,7 @@ class RoadmapLocalization {
       'phase1': 'Phase 1 – Foundation',
       'phase1Title': 'Building Stelluriini',
       'phase1Description':
-          'Building the Stelluriini project, STL token and Stella ecosystem.',
+          'The Stelluriini project, STL token and Stella ecosystem have been established, and the app is now available on Google Play.',
 
       'phase2': 'Phase 2 – App',
       'phase2Title': 'Stelluriini App Development',
@@ -109,7 +109,7 @@ class RoadmapLocalization {
       'phase6': 'Phase 6 – Long-Term Development',
       'phase6Title': 'The Next Stage of Stelluriini',
       'phase6Description':
-          'Continuous development of the Stelluriini ecosystem, new features and responses to community needs.',
+          'Long-term development of the Stelluriini ecosystem, including Stella World, new app features and improvements guided by community needs.',
 
       'phase7': 'Phase 7 – Mainnet',
       'phase7Title': 'Solana Mainnet & STL Withdrawals',
@@ -121,6 +121,7 @@ class RoadmapLocalization {
       'phase8Description':
           'Exploring DEX and CEX opportunities, liquidity solutions, partnerships and future STL use cases.',
 
+      'statusCompleted': 'Completed',
       'statusInProgress': 'In Progress',
       'statusTesting': 'Testing',
       'statusPlanned': 'Planned',
@@ -195,7 +196,7 @@ class RoadmapLocalization {
       'phase1': 'Vaihe 1 – Perusta',
       'phase1Title': 'Stelluriinin rakentaminen',
       'phase1Description':
-          'Stelluriini-projektin, STL-tokenin ja Stella-ekosysteemin rakentaminen.',
+          'Stelluriini-projektin, STL-tokenin ja Stella-ekosysteemin perusta on rakennettu, ja sovellus on nyt julkaistu Google Playssa.',
 
       'phase2': 'Vaihe 2 – Sovellus',
       'phase2Title': 'Stelluriini-sovelluksen kehitys',
@@ -220,7 +221,7 @@ class RoadmapLocalization {
       'phase6': 'Vaihe 6 – Pitkän aikavälin kehitys',
       'phase6Title': 'Stelluriinin seuraava vaihe',
       'phase6Description':
-          'Stelluriini-ekosysteemin jatkuva kehitys, uudet ominaisuudet ja yhteisön tarpeisiin vastaaminen.',
+          'Stelluriini-ekosysteemin pitkäjänteinen kehitys, mukaan lukien Stella World, uudet sovellusominaisuudet ja yhteisön tarpeiden mukaiset parannukset.',
 
       'phase7': 'Vaihe 7 – Mainnet',
       'phase7Title': 'Solana Mainnet ja STL-nostot',
@@ -232,6 +233,7 @@ class RoadmapLocalization {
       'phase8Description':
           'DEX- ja CEX-mahdollisuuksien, likviditeettiratkaisujen, kumppanuuksien ja tulevien STL-käyttötapojen tutkiminen.',
 
+      'statusCompleted': 'Valmis',
       'statusInProgress': 'Käynnissä',
       'statusTesting': 'Testauksessa',
       'statusPlanned': 'Suunniteltu',
@@ -304,7 +306,7 @@ class RoadmapLocalization {
       'phase1': 'Phase 1 – Grundlage',
       'phase1Title': 'Stelluriini aufbauen',
       'phase1Description':
-          'Aufbau des Stelluriini-Projekts, des STL-Tokens und des Stella-Ökosystems.',
+          'Die Grundlage des Stelluriini-Projekts, des STL-Tokens und des Stella-Ökosystems ist geschaffen. Die App ist jetzt bei Google Play verfügbar.',
 
       'phase2': 'Phase 2 – App',
       'phase2Title': 'Entwicklung der Stelluriini-App',
@@ -329,7 +331,7 @@ class RoadmapLocalization {
       'phase6': 'Phase 6 – Langfristige Entwicklung',
       'phase6Title': 'Die nächste Phase von Stelluriini',
       'phase6Description':
-          'Kontinuierliche Entwicklung des Stelluriini-Ökosystems, neue Funktionen und Reaktionen auf die Bedürfnisse der Community.',
+          'Langfristige Weiterentwicklung des Stelluriini-Ökosystems, einschließlich Stella World, neuer App-Funktionen und Verbesserungen entsprechend den Bedürfnissen der Community.',
 
       'phase7': 'Phase 7 – Mainnet',
       'phase7Title': 'Solana Mainnet & STL-Auszahlungen',
@@ -341,6 +343,7 @@ class RoadmapLocalization {
       'phase8Description':
           'Erkundung von DEX- und CEX-Möglichkeiten, Liquiditätslösungen, Partnerschaften und zukünftigen STL-Anwendungsfällen.',
 
+      'statusCompleted': 'Abgeschlossen',
       'statusInProgress': 'In Bearbeitung',
       'statusTesting': 'Testphase',
       'statusPlanned': 'Geplant',
@@ -415,7 +418,7 @@ class RoadmapLocalization {
       'phase1': 'Fase 1 – Fundación',
       'phase1Title': 'Construyendo Stelluriini',
       'phase1Description':
-          'Construcción del proyecto Stelluriini, el token STL y el ecosistema de Stella.',
+          'Se han establecido las bases del proyecto Stelluriini, el token STL y el ecosistema de Stella. La aplicación ya está disponible en Google Play.',
 
       'phase2': 'Fase 2 – App',
       'phase2Title': 'Desarrollo de la aplicación Stelluriini',
@@ -440,7 +443,7 @@ class RoadmapLocalization {
       'phase6': 'Fase 6 – Desarrollo a largo plazo',
       'phase6Title': 'La siguiente etapa de Stelluriini',
       'phase6Description':
-          'Desarrollo continuo del ecosistema Stelluriini, nuevas funciones y respuesta a las necesidades de la comunidad.',
+          'Desarrollo a largo plazo del ecosistema Stelluriini, incluido Stella World, nuevas funciones de la aplicación y mejoras basadas en las necesidades de la comunidad.',
 
       'phase7': 'Fase 7 – Mainnet',
       'phase7Title': 'Solana Mainnet y retiros STL',
@@ -452,6 +455,7 @@ class RoadmapLocalization {
       'phase8Description':
           'Exploración de oportunidades DEX y CEX, soluciones de liquidez, asociaciones y futuros casos de uso de STL.',
 
+      'statusCompleted': 'Completado',
       'statusInProgress': 'En progreso',
       'statusTesting': 'En pruebas',
       'statusPlanned': 'Planificado',
@@ -524,7 +528,7 @@ class RoadmapLocalization {
       'phase1': 'Phase 1 – Fondation',
       'phase1Title': 'Construire Stelluriini',
       'phase1Description':
-          'Construction du projet Stelluriini, du token STL et de l’écosystème Stella.',
+          'Les bases du projet Stelluriini, du token STL et de l’écosystème Stella sont établies. L’application est désormais disponible sur Google Play.',
 
       'phase2': 'Phase 2 – Application',
       'phase2Title': 'Développement de l’application Stelluriini',
@@ -549,7 +553,7 @@ class RoadmapLocalization {
       'phase6': 'Phase 6 – Développement à long terme',
       'phase6Title': 'La prochaine étape de Stelluriini',
       'phase6Description':
-          'Développement continu de l’écosystème Stelluriini, nouvelles fonctionnalités et réponse aux besoins de la communauté.',
+          'Développement à long terme de l’écosystème Stelluriini, notamment Stella World, de nouvelles fonctionnalités de l’application et des améliorations guidées par les besoins de la communauté.',
 
       'phase7': 'Phase 7 – Mainnet',
       'phase7Title': 'Solana Mainnet et retraits STL',
@@ -561,6 +565,7 @@ class RoadmapLocalization {
       'phase8Description':
           'Exploration des opportunités DEX et CEX, solutions de liquidité, partenariats et futurs cas d’utilisation du STL.',
 
+      'statusCompleted': 'Terminé',
       'statusInProgress': 'En cours',
       'statusTesting': 'En test',
       'statusPlanned': 'Prévu',
@@ -635,7 +640,7 @@ class RoadmapLocalization {
       'phase1': '阶段 1 – 基础建设',
       'phase1Title': '构建 Stelluriini',
       'phase1Description':
-          '构建 Stelluriini 项目、STL 代币以及 Stella 生态系统。',
+          'Stelluriini 项目、STL 代币和 Stella 生态系统的基础建设已经完成，应用现已在 Google Play 上架。',
 
       'phase2': '阶段 2 – 应用程序',
       'phase2Title': 'Stelluriini 应用开发',
@@ -660,7 +665,7 @@ class RoadmapLocalization {
       'phase6': '阶段 6 – 长期发展',
       'phase6Title': 'Stelluriini 的下一阶段',
       'phase6Description':
-          '持续发展 Stelluriini 生态系统、推出新功能并响应社区需求。',
+          '长期发展 Stelluriini 生态系统，包括 Stella World、应用新功能，以及根据社区需求进行改进。',
 
       'phase7': '阶段 7 – 主网',
       'phase7Title': 'Solana 主网与 STL 提现',
@@ -672,6 +677,7 @@ class RoadmapLocalization {
       'phase8Description':
           '探索 DEX 和 CEX 机会、流动性方案、合作伙伴关系以及未来 STL 应用场景。',
 
+      'statusCompleted': '已完成',
       'statusInProgress': '进行中',
       'statusTesting': '测试中',
       'statusPlanned': '计划中',
@@ -744,7 +750,7 @@ class RoadmapLocalization {
       'phase1': 'Giai đoạn 1 – Nền tảng',
       'phase1Title': 'Xây dựng Stelluriini',
       'phase1Description':
-          'Xây dựng dự án Stelluriini, token STL và hệ sinh thái Stella.',
+          'Nền tảng của dự án Stelluriini, token STL và hệ sinh thái Stella đã được xây dựng; ứng dụng hiện đã có trên Google Play.',
 
       'phase2': 'Giai đoạn 2 – Ứng dụng',
       'phase2Title': 'Phát triển ứng dụng Stelluriini',
@@ -769,7 +775,7 @@ class RoadmapLocalization {
       'phase6': 'Giai đoạn 6 – Phát triển dài hạn',
       'phase6Title': 'Giai đoạn tiếp theo của Stelluriini',
       'phase6Description':
-          'Tiếp tục phát triển hệ sinh thái Stelluriini, các tính năng mới và đáp ứng nhu cầu của cộng đồng.',
+          'Phát triển dài hạn hệ sinh thái Stelluriini, bao gồm Stella World, các tính năng ứng dụng mới và những cải tiến dựa trên nhu cầu cộng đồng.',
 
       'phase7': 'Giai đoạn 7 – Mainnet',
       'phase7Title': 'Solana Mainnet & Rút STL',
@@ -781,6 +787,7 @@ class RoadmapLocalization {
       'phase8Description':
           'Nghiên cứu cơ hội DEX và CEX, giải pháp thanh khoản, quan hệ đối tác và các trường hợp sử dụng STL trong tương lai.',
 
+      'statusCompleted': 'Hoàn thành',
       'statusInProgress': 'Đang thực hiện',
       'statusTesting': 'Đang kiểm thử',
       'statusPlanned': 'Đã lên kế hoạch',
@@ -855,7 +862,7 @@ class RoadmapLocalization {
       'phase1': 'フェーズ 1 – 基盤',
       'phase1Title': 'Stelluriini の構築',
       'phase1Description':
-          'Stelluriini プロジェクト、STL トークン、Stella エコシステムを構築します。',
+          'Stelluriini プロジェクト、STL トークン、Stella エコシステムの基盤が整い、アプリは Google Play で公開されています。',
 
       'phase2': 'フェーズ 2 – アプリ',
       'phase2Title': 'Stelluriini アプリ開発',
@@ -880,7 +887,7 @@ class RoadmapLocalization {
       'phase6': 'フェーズ 6 – 長期開発',
       'phase6Title': 'Stelluriini の次のステージ',
       'phase6Description':
-          'Stelluriini エコシステムを継続的に開発し、新機能を追加し、コミュニティのニーズに対応します。',
+          'Stella World や新しいアプリ機能、コミュニティのニーズに基づく改善を含め、Stelluriini エコシステムを長期的に開発します。',
 
       'phase7': 'フェーズ 7 – Mainnet',
       'phase7Title': 'Solana Mainnet & STL 出金',
@@ -892,6 +899,7 @@ class RoadmapLocalization {
       'phase8Description':
           'DEX・CEX の可能性、流動性ソリューション、パートナーシップ、将来の STL 利用方法を検討します。',
 
+      'statusCompleted': '完了',
       'statusInProgress': '進行中',
       'statusTesting': 'テスト中',
       'statusPlanned': '予定',
