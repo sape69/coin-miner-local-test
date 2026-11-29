@@ -51,6 +51,31 @@ class _RoadmapPageState extends State<RoadmapPage>
   RoadmapLocalization get _localization =>
       RoadmapLocalization(widget.languageCode);
 
+  // Phase 1 is complete because the app has been published on Google Play.
+  // Keep this label localized even if the localization file has no
+  // statusCompleted key yet.
+  String get _completedStatus {
+    switch (widget.languageCode.toLowerCase()) {
+      case 'fi':
+        return 'Valmis';
+      case 'de':
+        return 'Abgeschlossen';
+      case 'es':
+        return 'Completado';
+      case 'fr':
+        return 'Terminé';
+      case 'zh':
+        return '已完成';
+      case 'vi':
+        return 'Hoàn thành';
+      case 'ja':
+        return '完了';
+      case 'en':
+      default:
+        return 'Completed';
+    }
+  }
+
   // ==========================================================
   // ✨ ANIMATION
   // ==========================================================
@@ -98,12 +123,12 @@ class _RoadmapPageState extends State<RoadmapPage>
 
   List<_RoadmapItem> get _roadmapItems {
     return [
-      // PHASE 1 — APP AND MINING TESTING
+      // PHASE 1 — FOUNDATION (APP PUBLISHED ON GOOGLE PLAY)
       _RoadmapItem(
         phase: _localization.get('phase1'),
         title: _localization.get('phase1Title'),
         description: _localization.get('phase1Description'),
-        status: _localization.get('statusTesting'),
+        status: _completedStatus,
         icon: Icons.pets_rounded,
         color: pinkColor,
         useStelluriiniLogo: true,
@@ -149,7 +174,7 @@ class _RoadmapPageState extends State<RoadmapPage>
         color: purpleColor,
       ),
 
-      // PHASE 6 — TRANSPARENCY AND SECURITY
+      // PHASE 6 — LONG-TERM DEVELOPMENT
       _RoadmapItem(
         phase: _localization.get('phase6'),
         title: _localization.get('phase6Title'),
@@ -186,6 +211,10 @@ class _RoadmapPageState extends State<RoadmapPage>
   // ==========================================================
 
   Color _statusColor(String status) {
+    if (status == _completedStatus) {
+      return const Color(0xFF79D69A);
+    }
+
     if (status == _localization.get('statusInProgress')) {
       return pinkColor;
     }
@@ -210,6 +239,10 @@ class _RoadmapPageState extends State<RoadmapPage>
   // ==========================================================
 
   IconData _statusIcon(String status) {
+    if (status == _completedStatus) {
+      return Icons.check_circle_rounded;
+    }
+
     if (status == _localization.get('statusInProgress')) {
       return Icons.play_circle_fill_rounded;
     }
