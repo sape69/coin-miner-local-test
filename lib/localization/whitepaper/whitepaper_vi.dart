@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperVi = {
   'pageTitle': 'SÁCH TRẮNG',
   'communityToken': '🐾 TOKEN CỘNG ĐỒNG SOLANA 🐾',
@@ -60,16 +61,16 @@ const Map<String, String> whitepaperVi = {
 
   '07_title': 'Stella Mining',
   '07_text':
-      'Ứng dụng Stelluriini bao gồm hệ thống phần thưởng kiểu khai thác. Hệ thống được thiết kế như một cơ chế tiến trình trong ứng dụng, nơi người dùng tích lũy điểm STL ảo trong một chu kỳ khai thác.',
+      'Ứng dụng Stelluriini bao gồm hệ thống khai thác ảo trong ứng dụng. Hệ thống này là cơ chế tích lũy điểm ảo, không phải hoạt động khai thác token STL thực tế trên blockchain Solana. Số dư trong ứng dụng là điểm ảo và không tự động được chuyển đổi thành token STL, có thể rút hoặc chuyển vào ví tiền điện tử. Việc xem quảng cáo không trực tiếp trao thưởng token STL.',
   '07_f1_title': 'Hash Rate',
   '07_f1_desc':
-      'Hash rate của người dùng xác định tốc độ tích lũy điểm khai thác ảo.',
+      'Hash rate của người dùng xác định tốc độ tích lũy điểm khai thác ảo trong ứng dụng.',
   '07_f2_title': 'Chu kỳ khai thác',
   '07_f2_desc':
-      'Một chu kỳ khai thác chạy trong khoảng thời gian xác định trước khi phần thưởng tích lũy có thể được nhận.',
+      'Một chu kỳ khai thác ảo chạy trong khoảng thời gian xác định trước khi người dùng có thể nhận số điểm đã tích lũy.',
   '07_f3_title': 'Tính phần thưởng',
   '07_f3_desc':
-      'Phần thưởng ảo được tính dựa trên hash rate và thời gian khai thác đã trôi qua.',
+      'Điểm ảo trong ứng dụng được tính dựa trên hash rate và thời gian khai thác đã trôi qua. Những điểm này không phải là token STL thực tế.',
   '07_f4_title': 'Tốc độ khai thác cố định',
   '07_f4_desc':
       'Hash rate được sử dụng trong chu kỳ khai thác đang hoạt động được giữ ổn định trong chu kỳ đó.',
@@ -86,16 +87,16 @@ const Map<String, String> whitepaperVi = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'Hệ thống Stella Power Boost cho phép người dùng nhận thêm phần thưởng hash rate thông qua quảng cáo có thưởng. Hệ thống có giới hạn và thời gian chờ để giúp ngăn chặn lạm dụng.',
+      'Hệ thống Stella Power Boost cho phép người dùng kích hoạt các tính năng khai thác và tăng hash rate thông qua quảng cáo có thưởng. Quảng cáo có thể mở khóa hoặc cho phép sử dụng tính năng khai thác và Power Boost, nhưng việc xem quảng cáo không trực tiếp trao thưởng token STL. Thời lượng Power Boost phụ thuộc vào gói tài khoản.',
   '09_f1_title': 'Quảng cáo có thưởng',
   '09_f1_desc':
-      'Người dùng có thể nhận phần thưởng hash rate trong ứng dụng sau khi xem quảng cáo có thưởng hợp lệ.',
-  '09_f2_title': 'Thời gian chờ',
+      'Quảng cáo có thưởng có thể mở khóa hoặc cho phép sử dụng các tính năng khai thác và Power Boost trong ứng dụng. Quảng cáo không trực tiếp trao thưởng token STL.',
+  '09_f2_title': 'Premium',
   '09_f2_desc':
-      'Thời gian chờ giới hạn tần suất nhận phần thưởng quảng cáo.',
-  '09_f3_title': 'Giới hạn hàng ngày',
+      'Gói Premium loại bỏ quảng cáo. Thời lượng Power Boost của người dùng thông thường và người dùng Premium là 4 giờ.',
+  '09_f3_title': 'Premium Plus',
   '09_f3_desc':
-      'Mỗi ngày chỉ có thể tính tối đa một số lượng quảng cáo có thưởng nhất định.',
+      'Gói Premium Plus hỗ trợ tự động bắt đầu chu kỳ khai thác khi chu kỳ trước kết thúc và tự động kích hoạt Power Boost. Power Boost của Premium Plus kéo dài 24 giờ.',
 
   '10_title': 'Kiến trúc ứng dụng',
   '10_text':
@@ -124,7 +125,7 @@ const Map<String, String> whitepaperVi = {
 
   '12_title': 'Bảo mật & chống lạm dụng',
   '12_text':
-      'Ứng dụng Stelluriini sử dụng xác thực phía máy chủ để giảm việc thao túng các hoạt động phần thưởng. Các cơ chế bảo mật nhằm bảo vệ tính toàn vẹn của ứng dụng và hệ thống phần thưởng.',
+      'Ứng dụng Stelluriini sử dụng xác thực phía máy chủ để giảm việc thao túng các hoạt động phần thưởng. Đối với token STL, Mint Authority và Freeze Authority đã bị thu hồi. Update Authority vẫn được giữ lại để quản lý các cập nhật metadata của token. Trạng thái này phản ánh thông tin hiển thị trên Solscan.',
   '12_f1_title': 'Xác thực',
   '12_f1_desc':
       'Các hoạt động phần thưởng yêu cầu phiên người dùng đã được xác thực.',
@@ -134,9 +135,9 @@ const Map<String, String> whitepaperVi = {
   '12_f3_title': 'Giới hạn tốc độ',
   '12_f3_desc':
       'Giới hạn hàng ngày và thời gian chờ giúp giảm lạm dụng tự động.',
-  '12_f4_title': 'Xác thực phần thưởng',
+  '12_f4_title': 'Quyền quản lý token',
   '12_f4_desc':
-      'Logic phía máy chủ xác minh các điều kiện quan trọng trước khi ghi nhận.',
+      'Mint Authority và Freeze Authority đã bị thu hồi. Update Authority vẫn hoạt động để cho phép cập nhật metadata của token.',
 
   '13_title': 'Cộng đồng',
   '13_text':
