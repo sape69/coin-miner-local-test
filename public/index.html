@@ -53,6 +53,7 @@
       --text: #F8F4FF;
       --secondary: #BDB4D1;
       --border: rgba(181, 140, 255, .24);
+      --success: #8FE3B0;
     }
 
     * {
@@ -217,6 +218,7 @@
 
     section {
       padding: 42px 0;
+      scroll-margin-top: 20px;
     }
 
     .section-title {
@@ -298,6 +300,74 @@
       margin-top: 18px;
     }
 
+    /* TRANSPARENCY SECTION */
+
+    .transparency {
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .authority-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .authority-row:last-child {
+      border-bottom: 0;
+    }
+
+    .authority-info {
+      flex: 1;
+    }
+
+    .authority-info strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .authority-info p {
+      margin: 0;
+      color: var(--secondary);
+      font-size: .92rem;
+    }
+
+    .status {
+      flex-shrink: 0;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .06em;
+      padding: 7px 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .status-revoked {
+      color: var(--success);
+      background: rgba(143, 227, 176, .12);
+      border: 1px solid rgba(143, 227, 176, .3);
+    }
+
+    .status-active {
+      color: var(--gold);
+      background: rgba(255, 209, 102, .10);
+      border: 1px solid rgba(255, 209, 102, .3);
+    }
+
+    .transparency-note {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(181, 140, 255, .08);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      font-size: .92rem;
+    }
+
     footer {
       margin-top: 40px;
       padding: 28px 0 40px;
@@ -334,6 +404,12 @@
       nav {
         gap: 12px;
       }
+
+      .authority-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
     }
   </style>
 </head>
@@ -348,6 +424,7 @@
       <nav aria-label="Main navigation">
         <a href="#about">About</a>
         <a href="#token">STL token</a>
+        <a href="#transparency">Transparency</a>
       </nav>
     </div>
   </header>
@@ -491,6 +568,85 @@
             Check STL token details
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- TRANSPARENCY -->
+
+    <section id="transparency" class="wrap">
+      <h2 class="section-title">Stelluriini Transparency</h2>
+
+      <p class="section-intro">
+        We believe transparency is important. The following
+        information explains the authority settings of the
+        Stelluriini token on the Solana blockchain.
+      </p>
+
+      <div class="card transparency">
+
+        <div class="authority-row">
+          <div class="authority-info">
+            <strong>Mint Authority</strong>
+            <p>
+              The authority to create additional STL tokens
+              has been permanently revoked. No new tokens
+              can be minted through this authority.
+            </p>
+          </div>
+
+          <span class="status status-revoked">
+            REVOKED
+          </span>
+        </div>
+
+        <div class="authority-row">
+          <div class="authority-info">
+            <strong>Freeze Authority</strong>
+            <p>
+              The freeze authority has been revoked.
+              Token accounts cannot be frozen through
+              this authority.
+            </p>
+          </div>
+
+          <span class="status status-revoked">
+            REVOKED
+          </span>
+        </div>
+
+        <div class="authority-row">
+          <div class="authority-info">
+            <strong>Update Authority</strong>
+            <p>
+              The update authority remains active so that
+              the official token metadata can still be
+              maintained and updated.
+            </p>
+          </div>
+
+          <span class="status status-active">
+            ACTIVE
+          </span>
+        </div>
+
+        <div class="transparency-note">
+          <strong>On-chain verification</strong>
+          <p>
+            These authority settings can be checked using
+            the public Solana blockchain explorer. Always
+            verify the token mint address before interacting
+            with STL.
+          </p>
+
+          <a
+            href="https://solscan.io/token/AyZun5s9tEJDeHTNPrVbaYpqjWdSKHx25M3kfVFjbdas"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Verify Stelluriini on Solscan →
+          </a>
+        </div>
+
       </div>
     </section>
   </main>
