@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperZh = {
   'pageTitle': '白皮书',
   'communityToken': '🐾 SOLANA 社区代币 🐾',
@@ -54,13 +55,13 @@ const Map<String, String> whitepaperZh = {
 
   '07_title': 'Stella 挖矿',
   '07_text':
-      'Stelluriini 应用包含挖矿式奖励系统。该系统被设计为应用内成长机制，用户可以在挖矿周期中积累虚拟 STL 积分。',
+      'Stelluriini 应用包含挖矿式奖励系统。该系统是一种应用内虚拟进度机制，用户可以在挖矿周期中积累虚拟积分。这些积分并非 Solana 区块链上的实际 STL 代币，也不会自动转换为加密货币、提现或转入钱包。观看广告不会直接获得 STL 代币。',
   '07_f1_title': '哈希率',
-  '07_f1_desc': '用户的哈希率决定虚拟挖矿积分的累积速度。',
+  '07_f1_desc': '用户的哈希率决定虚拟应用内积分的累积速度。',
   '07_f2_title': '挖矿周期',
-  '07_f2_desc': '挖矿周期持续指定时间，周期结束后可以领取累计奖励。',
+  '07_f2_desc': '挖矿周期持续指定时间，周期结束后可以领取累计的虚拟积分。',
   '07_f3_title': '奖励计算',
-  '07_f3_desc': '虚拟奖励根据哈希率和经过的挖矿时间计算。',
+  '07_f3_desc': '应用内虚拟奖励根据哈希率和经过的挖矿时间计算。',
   '07_f4_title': '锁定挖矿速率',
   '07_f4_desc': '活动挖矿周期使用的哈希率在该周期内保持稳定。',
 
@@ -73,13 +74,15 @@ const Map<String, String> whitepaperZh = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'Stella Power Boost 系统允许用户通过观看奖励广告获得额外哈希率奖励。系统包含限制和冷却规则，以帮助防止滥用。',
+      'Stella Power Boost 系统通过应用内功能提供额外的哈希率。符合条件的奖励广告可以解锁或授权挖矿功能，并允许用户使用 Power Boost。观看广告不会直接发放 STL 代币。普通用户和 Premium 用户的 Power Boost 持续 4 小时。Premium Plus 用户的 Power Boost 持续 24 小时。',
   '09_f1_title': '奖励广告',
-  '09_f1_desc': '用户观看符合条件的奖励广告后可以获得应用内哈希率奖励。',
-  '09_f2_title': '冷却时间',
-  '09_f2_desc': '冷却时间限制广告奖励的领取频率。',
-  '09_f3_title': '每日限制',
-  '09_f3_desc': '每天最多可以计算指定数量的奖励广告。',
+  '09_f1_desc':
+      '符合条件的奖励广告可以解锁或授权挖矿功能，并允许用户使用 Power Boost。广告不会直接发放 STL 代币。',
+  '09_f2_title': 'Premium',
+  '09_f2_desc': 'Premium 订阅可移除广告。Power Boost 的持续时间仍为 4 小时。',
+  '09_f3_title': 'Premium Plus',
+  '09_f3_desc':
+      'Premium Plus 支持在上一个挖矿周期结束后自动启动新的挖矿周期，并自动启用 Power Boost。Power Boost 的持续时间为 24 小时。',
 
   '10_title': '应用架构',
   '10_text':
@@ -104,7 +107,7 @@ const Map<String, String> whitepaperZh = {
 
   '12_title': '安全与防滥用',
   '12_text':
-      'Stelluriini 应用使用服务器端验证来减少奖励操作被篡改的风险。安全机制旨在保护应用及奖励系统的完整性。',
+      'Stelluriini 应用使用服务器端验证来减少奖励操作被篡改的风险。STL 代币的 Mint Authority（铸币权限）和 Freeze Authority（冻结权限）已被撤销。Update Authority（元数据更新权限）仍保持启用，以便更新代币元数据。',
   '12_f1_title': '身份验证',
   '12_f1_desc': '奖励操作需要经过身份验证的用户会话。',
   '12_f2_title': '重复保护',
