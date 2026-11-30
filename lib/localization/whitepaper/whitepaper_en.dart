@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperEn = {
   'pageTitle': 'WHITE PAPER',
   'communityToken': '🐾 SOLANA COMMUNITY TOKEN 🐾',
@@ -60,16 +61,16 @@ const Map<String, String> whitepaperEn = {
 
   '07_title': 'Stella Mining',
   '07_text':
-      'The Stelluriini application includes a mining-style reward system. The system is designed as an in-app progression mechanic where users accumulate virtual STL points over a mining cycle.',
+      'The Stelluriini application includes a mining-style reward system. It is an in-app progression mechanic where users accumulate virtual STL points during a mining cycle. These points are virtual in-app points, not STL tokens on the Solana blockchain. They are not automatically transferable or withdrawable as cryptocurrency. Watching advertisements does not directly award STL tokens.',
   '07_f1_title': 'Hash Rate',
   '07_f1_desc':
-      'A user hash rate determines the rate at which virtual mining points accumulate.',
+      'A user hash rate determines the rate at which virtual in-app mining points accumulate.',
   '07_f2_title': 'Mining Cycle',
   '07_f2_desc':
-      'A mining cycle runs for a defined period before its accumulated reward can be claimed.',
+      'A mining cycle runs for a defined period before its accumulated virtual reward can be claimed in the application.',
   '07_f3_title': 'Reward Calculation',
   '07_f3_desc':
-      'The virtual reward is calculated from hash rate and elapsed mining time.',
+      'The virtual in-app reward is calculated from hash rate and elapsed mining time. It does not represent an automatic blockchain token payment.',
   '07_f4_title': 'Locked Mining Rate',
   '07_f4_desc':
       'The hash rate used by an active mining cycle is kept stable during that cycle.',
@@ -86,16 +87,16 @@ const Map<String, String> whitepaperEn = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'The Stella Power Boost system allows users to receive an additional hash-rate bonus through rewarded advertising. The system contains limits and cooldown rules to help prevent abuse.',
+      'The Stella Power Boost system provides an additional hash-rate bonus. Rewarded advertisements may unlock or authorize in-app mining features and Power Boosts, but watching an advertisement does not directly award STL tokens. The application also offers Premium and Premium Plus subscriptions with different benefits.',
   '09_f1_title': 'Rewarded Ads',
   '09_f1_desc':
-      'Users can receive an in-app hash-rate bonus after a qualifying rewarded advertisement.',
-  '09_f2_title': 'Cooldown',
+      'Rewarded advertisements may unlock or authorize in-app mining features and Power Boosts. They do not directly award STL tokens.',
+  '09_f2_title': 'Power Boost Duration',
   '09_f2_desc':
-      'A cooldown period limits how frequently an ad reward can be claimed.',
-  '09_f3_title': 'Daily Limit',
+      'Power Boost lasts 4 hours for regular users and Premium subscribers. Premium Plus subscribers receive a 24-hour Power Boost.',
+  '09_f3_title': 'Premium Subscriptions',
   '09_f3_desc':
-      'A maximum number of rewarded advertisements can be counted per day.',
+      'Premium removes advertisements. Premium Plus includes automatic mining cycle starts after the previous cycle ends and automatic Power Boost activation.',
 
   '10_title': 'Application Architecture',
   '10_text':
@@ -124,7 +125,7 @@ const Map<String, String> whitepaperEn = {
 
   '12_title': 'Security & Anti-Abuse',
   '12_text':
-      'The Stelluriini application uses server-side validation to reduce manipulation of reward operations. Security mechanisms are intended to protect the integrity of the application and its reward system.',
+      'The Stelluriini application uses server-side validation to reduce manipulation of reward operations. The STL token authority settings are also an important part of project transparency: the Mint Authority and Freeze Authority have been revoked, while the Update Authority remains active for metadata updates.',
   '12_f1_title': 'Authentication',
   '12_f1_desc':
       'Reward operations require an authenticated user session.',
