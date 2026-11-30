@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperEs = {
   'pageTitle': 'LIBRO BLANCO',
   'communityToken': '🐾 TOKEN COMUNITARIO DE SOLANA 🐾',
@@ -61,16 +62,16 @@ const Map<String, String> whitepaperEs = {
 
   '07_title': 'Stella Mining',
   '07_text':
-      'La aplicación Stelluriini incluye un sistema de recompensas estilo minería. Está diseñado como una mecánica de progreso dentro de la aplicación donde los usuarios acumulan puntos STL virtuales durante un ciclo de minería.',
+      'La aplicación Stelluriini incluye un sistema de recompensas estilo minería. Está diseñado como una mecánica de progreso dentro de la aplicación donde los usuarios acumulan puntos STL virtuales durante un ciclo de minería. Estos puntos son puntos virtuales internos de la aplicación y no son tokens STL en la cadena de bloques Solana. No se transfieren ni se pueden retirar automáticamente como criptomonedas. Ver anuncios no otorga directamente tokens STL.',
   '07_f1_title': 'Hash Rate',
   '07_f1_desc':
-      'El hash rate del usuario determina la velocidad a la que se acumulan los puntos virtuales.',
+      'El hash rate del usuario determina la velocidad a la que se acumulan los puntos virtuales de minería dentro de la aplicación.',
   '07_f2_title': 'Ciclo de minería',
   '07_f2_desc':
-      'Un ciclo de minería funciona durante un período definido antes de poder reclamar la recompensa acumulada.',
+      'Un ciclo de minería funciona durante un período definido antes de poder reclamar la recompensa virtual acumulada dentro de la aplicación.',
   '07_f3_title': 'Cálculo de recompensa',
   '07_f3_desc':
-      'La recompensa virtual se calcula según el hash rate y el tiempo de minería transcurrido.',
+      'La recompensa virtual dentro de la aplicación se calcula según el hash rate y el tiempo de minería transcurrido. No representa un pago automático de tokens en la blockchain.',
   '07_f4_title': 'Tasa de minería bloqueada',
   '07_f4_desc':
       'El hash rate utilizado por un ciclo de minería activo permanece estable durante ese ciclo.',
@@ -87,16 +88,16 @@ const Map<String, String> whitepaperEs = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'El sistema Stella Power Boost permite recibir un bono adicional de hash rate mediante anuncios recompensados. Existen límites y períodos de espera para ayudar a prevenir abusos.',
+      'El sistema Stella Power Boost proporciona un bono adicional de hash rate. Los anuncios recompensados pueden desbloquear o autorizar funciones de minería dentro de la aplicación y Power Boost, pero ver anuncios no otorga directamente tokens STL. La aplicación también ofrece las suscripciones Premium y Premium Plus, con diferentes ventajas.',
   '09_f1_title': 'Anuncios recompensados',
   '09_f1_desc':
-      'Los usuarios pueden recibir un bono de hash rate dentro de la aplicación después de ver un anuncio recompensado válido.',
-  '09_f2_title': 'Enfriamiento',
+      'Los anuncios recompensados pueden desbloquear o autorizar funciones de minería dentro de la aplicación y Power Boost. No otorgan directamente tokens STL.',
+  '09_f2_title': 'Duración de Power Boost',
   '09_f2_desc':
-      'Un período de espera limita la frecuencia con la que se puede reclamar una recompensa publicitaria.',
-  '09_f3_title': 'Límite diario',
+      'Power Boost dura 4 horas para los usuarios normales y los suscriptores Premium. Los suscriptores Premium Plus reciben un Power Boost de 24 horas.',
+  '09_f3_title': 'Suscripciones Premium',
   '09_f3_desc':
-      'Cada día se puede contabilizar un número máximo de anuncios recompensados.',
+      'Premium elimina los anuncios. Premium Plus incluye el inicio automático de un nuevo ciclo de minería cuando termina el ciclo anterior y la activación automática de Power Boost.',
 
   '10_title': 'Arquitectura de la aplicación',
   '10_text':
@@ -125,7 +126,7 @@ const Map<String, String> whitepaperEs = {
 
   '12_title': 'Seguridad y prevención de abusos',
   '12_text':
-      'La aplicación Stelluriini utiliza validación del lado del servidor para reducir la manipulación de las operaciones de recompensa. Los mecanismos de seguridad están destinados a proteger la integridad de la aplicación y su sistema de recompensas.',
+      'La aplicación Stelluriini utiliza validación del lado del servidor para reducir la manipulación de las operaciones de recompensa. En cuanto a las autoridades del token STL, la Mint Authority y la Freeze Authority han sido revocadas. La Update Authority permanece activa para permitir actualizaciones de los metadatos del token. Los mecanismos de seguridad están destinados a proteger la integridad de la aplicación y su sistema de recompensas.',
   '12_f1_title': 'Autenticación',
   '12_f1_desc':
       'Las operaciones de recompensa requieren una sesión de usuario autenticada.',
