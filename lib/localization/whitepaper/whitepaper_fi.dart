@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperFi = {
   'pageTitle': 'VALKOINEN KIRJA',
   'communityToken': '🐾 SOLANA-YHTEISÖTOKEN 🐾',
@@ -61,13 +62,13 @@ const Map<String, String> whitepaperFi = {
 
   '07_title': 'Stella Mining',
   '07_text':
-      'Stelluriini-sovellus sisältää louhintatyylisen palkintojärjestelmän. Järjestelmä on suunniteltu sovelluksen sisäiseksi etenemismekaniikaksi, jossa käyttäjät keräävät virtuaalisia STL-pisteitä louhintajakson aikana.',
+      'Stelluriini-sovellus sisältää louhintatyylisen palkintojärjestelmän. Se on sovelluksen sisäinen etenemismekaniikka, jossa käyttäjät keräävät virtuaalisia STL-pisteitä louhintajakson aikana. Nämä pisteet ovat sovelluksen sisäisiä virtuaalisia pisteitä, eivät lohkoketjussa olevia STL-tokeneita. Niitä ei makseta automaattisesti käyttäjän kryptolompakkoon. Mainosten katsominen ei itsessään anna STL-tokeneita, vaan mainokset voivat avata tai mahdollistaa louhintatoimintoja ja Power Boost -ominaisuuksia.',
   '07_f1_title': 'Hash Rate',
   '07_f1_desc':
       'Käyttäjän hash rate määrittää nopeuden, jolla virtuaalisia louhintapisteitä kertyy.',
   '07_f2_title': 'Louhintajakso',
   '07_f2_desc':
-      'Louhintajakso kestää määritellyn ajan, minkä jälkeen kertynyt palkinto voidaan kerätä.',
+      'Louhintajakso kestää määritellyn ajan, minkä jälkeen kertynyt virtuaalinen palkinto voidaan kerätä sovelluksessa.',
   '07_f3_title': 'Palkinnon laskenta',
   '07_f3_desc':
       'Virtuaalinen palkinto lasketaan hash raten ja kuluneen louhinta-ajan perusteella.',
@@ -87,16 +88,16 @@ const Map<String, String> whitepaperFi = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'Stella Power Boost -järjestelmän avulla käyttäjät voivat saada ylimääräisen hash rate -bonuksen katsomalla palkintomainoksen. Järjestelmässä on rajoituksia ja jäähdytysaikoja väärinkäytösten vähentämiseksi.',
+      'Stella Power Boost -järjestelmä mahdollistaa ylimääräisen hash rate -bonuksen sovelluksen sisäiseen louhintaan. Palkintomainokset voivat avata tai mahdollistaa Power Boost -ominaisuuden, mutta mainosten katsominen ei suoraan anna STL-tokeneita. Tavallisilla käyttäjillä ja Premium-käyttäjillä Power Boost kestää 4 tuntia. Premium Plus -käyttäjillä Power Boost kestää 24 tuntia. Premium-tilaus poistaa mainokset. Premium Plus sisältää automaattisen louhintajakson käynnistyksen edellisen jakson päätyttyä sekä automaattisen Power Boostin.',
   '09_f1_title': 'Palkintomainokset',
   '09_f1_desc':
-      'Käyttäjä voi saada sovelluksen sisäisen hash rate -bonuksen hyväksytyn palkintomainoksen jälkeen.',
-  '09_f2_title': 'Jäähdytysaika',
+      'Palkintomainokset voivat avata tai mahdollistaa sovelluksen sisäisiä louhintaominaisuuksia ja Power Boostin. Mainoksen katsominen ei itsessään anna STL-tokeneita.',
+  '09_f2_title': 'Power Boostin kesto',
   '09_f2_desc':
-      'Jäähdytysaika rajoittaa sitä, kuinka usein mainospalkinnon voi lunastaa.',
-  '09_f3_title': 'Päivittäinen raja',
+      'Power Boost kestää 4 tuntia tavallisilla käyttäjillä ja Premium-käyttäjillä. Premium Plus -käyttäjillä kesto on 24 tuntia.',
+  '09_f3_title': 'Premium ja Premium Plus',
   '09_f3_desc':
-      'Päivässä voidaan laskea mukaan enintään määritelty määrä palkintomainoksia.',
+      'Premium poistaa mainokset. Premium Plus sisältää automaattisen louhinnan käynnistyksen louhintajakson päätyttyä sekä automaattisen Power Boostin.',
 
   '10_title': 'Sovellusarkkitehtuuri',
   '10_text':
@@ -125,7 +126,7 @@ const Map<String, String> whitepaperFi = {
 
   '12_title': 'Turvallisuus & väärinkäytösten esto',
   '12_text':
-      'Stelluriini-sovellus käyttää palvelinpuolen validointia palkintotoimintojen manipuloinnin vähentämiseksi. Turvamekanismien tarkoituksena on suojata sovelluksen ja palkintojärjestelmän eheyttä.',
+      'Stelluriini-sovellus käyttää palvelinpuolen validointia palkintotoimintojen manipuloinnin vähentämiseksi. Tokenin hallintaoikeuksien osalta Mint Authority ja Freeze Authority on poistettu käytöstä. Update Authority on edelleen aktiivinen, jotta tokenin metadataa voidaan päivittää. Turvamekanismien tarkoituksena on suojata sovelluksen ja palkintojärjestelmän eheyttä.',
   '12_f1_title': 'Autentikointi',
   '12_f1_desc':
       'Palkintotoiminnot edellyttävät tunnistettua käyttäjäistuntoa.',
