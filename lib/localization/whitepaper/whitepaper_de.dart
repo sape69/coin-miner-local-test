@@ -1,3 +1,4 @@
+
 const Map<String, String> whitepaperDe = {
   'pageTitle': 'WHITEPAPER',
   'communityToken': '🐾 SOLANA COMMUNITY TOKEN 🐾',
@@ -61,16 +62,16 @@ const Map<String, String> whitepaperDe = {
 
   '07_title': 'Stella Mining',
   '07_text':
-      'Die Stelluriini-Anwendung enthält ein Mining-ähnliches Belohnungssystem. Es ist als In-App-Fortschrittsmechanik konzipiert, bei der Benutzer virtuelle STL-Punkte während eines Mining-Zyklus sammeln.',
+      'Die Stelluriini-Anwendung enthält ein Mining-ähnliches Belohnungssystem. Dabei handelt es sich um virtuelle In-App-Punkte, die während eines Mining-Zyklus gesammelt werden. Diese Punkte sind keine tatsächlichen STL-Token auf der Solana-Blockchain und werden nicht automatisch in Kryptowährung umgewandelt, ausgezahlt oder auf eine Wallet übertragen. Das Ansehen von Werbung führt nicht direkt zur Vergabe von STL-Token.',
   '07_f1_title': 'Hash Rate',
   '07_f1_desc':
-      'Die Hash Rate eines Benutzers bestimmt die Geschwindigkeit, mit der virtuelle Mining-Punkte gesammelt werden.',
+      'Die Hash Rate eines Benutzers bestimmt die Geschwindigkeit, mit der virtuelle In-App-Punkte gesammelt werden.',
   '07_f2_title': 'Mining-Zyklus',
   '07_f2_desc':
-      'Ein Mining-Zyklus läuft für einen festgelegten Zeitraum, bevor die angesammelte Belohnung beansprucht werden kann.',
+      'Ein Mining-Zyklus läuft für einen festgelegten Zeitraum, bevor die angesammelten virtuellen Punkte beansprucht werden können.',
   '07_f3_title': 'Belohnungsberechnung',
   '07_f3_desc':
-      'Die virtuelle Belohnung wird anhand der Hash Rate und der vergangenen Mining-Zeit berechnet.',
+      'Die virtuelle In-App-Belohnung wird anhand der Hash Rate und der vergangenen Mining-Zeit berechnet.',
   '07_f4_title': 'Gesperrte Mining-Rate',
   '07_f4_desc':
       'Die von einem aktiven Mining-Zyklus verwendete Hash Rate bleibt während dieses Zyklus stabil.',
@@ -87,16 +88,16 @@ const Map<String, String> whitepaperDe = {
 
   '09_title': 'Stella Power Boost',
   '09_text':
-      'Das Stella Power Boost-System ermöglicht einen zusätzlichen Hash-Rate-Bonus durch Werbung. Limits und Abkühlzeiten helfen dabei, Missbrauch zu reduzieren.',
+      'Das Stella Power Boost-System ermöglicht zusätzliche Hash Rate durch In-App-Funktionen. Qualifizierende Werbeanzeigen können Mining-Funktionen freischalten oder autorisieren und Power Boosts ermöglichen. Das Ansehen von Werbung vergibt keine direkten STL-Token. Ein Power Boost dauert für normale Benutzer und Premium-Benutzer 4 Stunden. Für Premium Plus beträgt die Dauer 24 Stunden.',
   '09_f1_title': 'Werbung',
   '09_f1_desc':
-      'Benutzer können nach einer qualifizierenden Werbung einen In-App-Hash-Rate-Bonus erhalten.',
-  '09_f2_title': 'Abkühlzeit',
+      'Qualifizierende Werbeanzeigen können Mining-Funktionen freischalten oder autorisieren und den Zugriff auf Power Boosts ermöglichen. Werbung vergibt keine direkten STL-Token.',
+  '09_f2_title': 'Premium',
   '09_f2_desc':
-      'Eine Abkühlzeit begrenzt, wie häufig eine Werbeprämie beansprucht werden kann.',
-  '09_f3_title': 'Tageslimit',
+      'Premium entfernt Werbung. Die Power-Boost-Dauer beträgt weiterhin 4 Stunden.',
+  '09_f3_title': 'Premium Plus',
   '09_f3_desc':
-      'Pro Tag kann eine maximale Anzahl von Werbungen gezählt werden.',
+      'Premium Plus unterstützt den automatischen Start eines neuen Mining-Zyklus nach Ende des vorherigen Zyklus sowie automatische Power Boosts. Die Power-Boost-Dauer beträgt 24 Stunden.',
 
   '10_title': 'Anwendungsarchitektur',
   '10_text':
@@ -125,7 +126,7 @@ const Map<String, String> whitepaperDe = {
 
   '12_title': 'Sicherheit & Missbrauchsschutz',
   '12_text':
-      'Die Stelluriini-Anwendung verwendet serverseitige Validierung, um Manipulationen von Belohnungsvorgängen zu reduzieren. Die Sicherheitsmechanismen sollen die Integrität der Anwendung und des Belohnungssystems schützen.',
+      'Die Stelluriini-Anwendung verwendet serverseitige Validierung, um Manipulationen von Belohnungsvorgängen zu reduzieren. Die Mint Authority und die Freeze Authority des STL-Tokens wurden widerrufen. Die Update Authority bleibt aktiv, um Aktualisierungen der Token-Metadaten zu ermöglichen.',
   '12_f1_title': 'Authentifizierung',
   '12_f1_desc':
       'Belohnungsvorgänge erfordern eine authentifizierte Benutzersitzung.',
