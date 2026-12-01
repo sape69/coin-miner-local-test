@@ -1,12 +1,9 @@
 
 # ============================================================
-# STELLURIINI - R8 OBFUSCATION TEST
+# STELLURIINI - R8 SHRINKING TEST
 # ============================================================
 
-# Testataan obfuskointia ilman koodin poistamista.
--dontshrink
-
-# Testataan ilman optimointia.
+# Optimointi pidetään vielä pois päältä.
 -dontoptimize
 
 # Säilytetään tärkeät metadata-attribuutit.
@@ -26,7 +23,6 @@
 -keep class com.stelluriini.app.MainActivity { *; }
 
 # Flutter Play Store deferred components.
-# Sovellus ei käytä näitä komponentteja tässä testissä.
 -dontwarn com.google.android.play.core.**
 
 # Vanhan OkHttp-kirjaston valinnaiset gRPC-viittaukset.
