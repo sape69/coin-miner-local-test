@@ -269,7 +269,49 @@ jobs:
 
           echo "AAB BUILD COMPLETED."
 
-      # 17. VERIFY APP BUNDLE
+      # 17. COLLECT R8 DIAGNOSTICS
+      - name: Collect R8 diagnostic files
+        if: always()
+        run: |
+          echo "=================================================="
+          echo "COLLECTING R8 DIAGNOSTICS"
+          echo "=================================================="
+
+          mkdir -p r8-diagnostics
+
+          for FILE in mapping.txt usage.txt seeds.txt configuration.txt missing_rules.txt; do
+            echo ""
+            echo "Searching for $FILE..."
+
+            FOUND=$(find build -type f -name "$FILE" 2>/dev/null || true)
+
+            if [ -n "$FOUND" ]; then
+              while IFS= read -r SOURCE; do
+                echo "Found: $SOURCE"
+                cp --parents "$SOURCE" r8-diagnostics/
+              done <<< "$FOUND"
+            else
+              echo "Not generated: $FILE"
+            fi
+          done
+
+          echo ""
+          echo "R8 diagnostic files collected:"
+          find r8-diagnostics -type f -print || true
+
+          echo "R8 diagnostic collection completed."
+
+      # 18. UPLOAD R8 DIAGNOSTICS
+      - name: Upload R8 diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stelluriini-r8-diagnostics
+          path: r8-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 19. VERIFY APP BUNDLE
       - name: Verify App Bundle
         run: |
           AAB="build/app/outputs/bundle/release/app-release.aab"
@@ -282,7 +324,7 @@ jobs:
           echo "App Bundle successfully created:"
           ls -lh "$AAB"
 
-      # 18. BUILD RELEASE APK
+      # 20. BUILD RELEASE APK
       - name: Build release APK
         env:
           STELLURIINI_KEYSTORE_PASSWORD: ${{ secrets.STELLURIINI_KEYSTORE_PASSWORD }}
@@ -293,7 +335,7 @@ jobs:
 
           flutter build apk --release
 
-      # 19. VERIFY APK
+      # 21. VERIFY APK
       - name: Verify APK
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
@@ -306,7 +348,7 @@ jobs:
           echo "APK successfully created:"
           ls -lh "$APK"
 
-      # 20. DIAGNOSE FINAL ANDROID SDK AND DEPENDENCIES
+      # 22. DIAGNOSE FINAL ANDROID SDK AND DEPENDENCIES
       - name: Diagnose final Android SDK and dependencies
         if: always()
         run: |
@@ -425,7 +467,7 @@ jobs:
           echo "ANDROID SDK DIAGNOSTICS COMPLETED"
           echo "=================================================="
 
-      # 21. FIND AND VERIFY R8 MAPPING
+      # 23. FIND AND VERIFY R8 MAPPING
       - name: Find and verify R8 mapping
         run: |
           echo "=================================================="
@@ -496,7 +538,7 @@ jobs:
 
           ls -lh "$TARGET"
 
-      # 22. UPLOAD RELEASE FILES AND OPTIONAL R8 MAPPING
+      # 24. UPLOAD RELEASE FILES AND OPTIONAL R8 MAPPING
       - name: Upload release files and optional R8 mapping
         uses: actions/upload-artifact@v7
         with:
@@ -508,14 +550,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 23. REMOVE TEMPORARY RELEASE KEYSTORE
+      # 25. REMOVE TEMPORARY RELEASE KEYSTORE
       - name: Remove temporary release keystore
         if: always()
         run: |
           rm -f android/stelluriini-upload-keystore.jks
           echo "Temporary release keystore removed."
 
-      # 24. BUILD SUMMARY
+      # 26. BUILD SUMMARY
       - name: Build summary
         if: success()
         run: |
@@ -561,5 +603,6 @@ jobs:
 
           echo "Android SDK diagnostics: COMPLETED"
           echo "Artifact: stelluriini-release"
+          echo "R8 diagnostics: stelluriini-r8-diagnostics"
           echo "Retention: 7 days"
           echo "=================================================="
