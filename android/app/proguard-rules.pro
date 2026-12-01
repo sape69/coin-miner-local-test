@@ -1,12 +1,16 @@
 
 # ============================================================
-# STELLURIINI - R8 SHRINKING TEST
+# STELLURIINI - R8 OBFUSCATION ONLY
+# TESTED WORKING CONFIGURATION
 # ============================================================
 
-# Optimointi pidetään vielä pois päältä.
+# Älä poista sovelluksen koodia.
+-dontshrink
+
+# Älä optimoi koodia.
 -dontoptimize
 
-# Säilytetään tärkeät metadata-attribuutit.
+# Säilytä tärkeät metadata-attribuutit.
 -keepattributes *Annotation*
 -keepattributes Signature
 -keepattributes InnerClasses
