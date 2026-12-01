@@ -10,11 +10,17 @@ class HomeAdManager extends ChangeNotifier {
   // 🐱 STELLURIINI - HOME AD MANAGER + UMP PRIVACY + SSV
   // ============================================================
 
+  // TEMPORARY GOOGLE TEST REWARDED AD UNIT
+  // Used for both Mining Start and Power Boost during suspension.
+  //
+  // IMPORTANT:
+  // Replace with the production IDs after AdMob suspension ends.
+
   static const String miningRewardedAdUnitId =
-      'ca-app-pub-1131012057145658/6674097787';
+      'ca-app-pub-3940256099942544/5224354917';
 
   static const String powerBoostRewardedAdUnitId =
-      'ca-app-pub-1131012057145658/7225738491';
+      'ca-app-pub-3940256099942544/5224354917';
 
   static const String testRewardedAdUnitId =
       'ca-app-pub-3940256099942544/5224354917';
@@ -489,7 +495,7 @@ class HomeAdManager extends ChangeNotifier {
     final adUnitId = _rewardedAdUnitIdForPurpose(purpose);
 
     debugPrint(
-      '🐱 Loading Rewarded Ad for $purpose. '
+      '🐱 Loading Rewarded TEST Ad for $purpose. '
       'Ad Unit ID: $adUnitId',
     );
 
@@ -514,7 +520,6 @@ class HomeAdManager extends ChangeNotifier {
             }
 
             try {
-              // Configure SSV before making the ad available.
               await ad.setServerSideOptions(
                 _serverSideOptions(uid, purpose),
               );
@@ -534,7 +539,7 @@ class HomeAdManager extends ChangeNotifier {
               _lastError = null;
 
               debugPrint(
-                '🐱 Rewarded Ad loaded with SSV: $purpose',
+                '🐱 Rewarded TEST Ad loaded: $purpose',
               );
 
               debugPrint(
@@ -573,7 +578,7 @@ class HomeAdManager extends ChangeNotifier {
             _lastError = error.message;
 
             debugPrint(
-              '🐱 Rewarded Ad failed to load ($purpose): $error',
+              '🐱 Rewarded TEST Ad failed to load ($purpose): $error',
             );
 
             _notifyAdLoadError(error.message, error);
@@ -588,7 +593,7 @@ class HomeAdManager extends ChangeNotifier {
       _lastError = error.toString();
 
       debugPrint(
-        '🐱 Rewarded Ad load exception ($purpose): $error',
+        '🐱 Rewarded TEST Ad load exception ($purpose): $error',
       );
 
       _finishLoading(purpose, completer);
