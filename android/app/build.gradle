@@ -62,12 +62,12 @@ android {
             signingConfig = signingConfigs.release
 
             // ==================================================
-            // R8 CODE OPTIMIZATION AND OBFUSCATION
+            // DIAGNOSTIC TEST: R8 OPTIMIZATION DISABLED
             // ==================================================
 
-            minifyEnabled true
+            minifyEnabled false
 
-            // Keep resource shrinking disabled for the first test.
+            // Keep resource shrinking disabled for the test.
             shrinkResources false
 
             proguardFiles getDefaultProguardFile(
