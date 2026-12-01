@@ -1,0 +1,77 @@
+
+name: Check Stelluriini Google Play Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-play-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Authenticate to Google Play Developer API
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Read Stelluriini production releases
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+
+          echo "========================================"
+          echo "STELLURIINI GOOGLE PLAY RELEASE CHECK"
+          echo "========================================"
+
+          PACKAGE_NAME="com.stelluriini.app"
+          API_URL="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}/tracks/production/releases"
+
+          RESPONSE="$(curl --fail-with-body --silent --show-error \
+            --header "Authorization: Bearer ${PLAY_ACCESS_TOKEN}" \
+            --header "Accept: application/json" \
+            "${API_URL}")"
+
+          echo ""
+          echo "Production track release information:"
+          echo "${RESPONSE}" | jq -r '
+            if (.releases | length) == 0 then
+              "No releases were returned for the production track."
+            else
+              .releases[]
+              | [
+                  (.releaseName // "(unnamed release)"),
+                  (.releaseLifecycleState // "UNKNOWN"),
+                  ([.activeArtifacts[]?.versionCode] | map(tostring) | join(", "))
+                ]
+              | @tsv
+            end
+          '
+
+          echo ""
+          echo "Published production versionCode values:"
+          PUBLISHED_CODES="$(echo "${RESPONSE}" | jq -r '
+            [
+              .releases[]?
+              | select(.releaseLifecycleState == "RELEASE_LIFECYCLE_STATE_PUBLISHED")
+              | .activeArtifacts[]?.versionCode
+            ]
+            | unique
+            | .[]
+          ')"
+
+          if [ -n "${PUBLISHED_CODES}" ]; then
+            echo "${PUBLISHED_CODES}"
+          else
+            echo "No published production versionCode was returned."
+          fi
+
+          echo ""
+          echo "SUCCESS: Google Play release information was read."
+          echo "This workflow only performs a read request. It does not publish or modify the app."
