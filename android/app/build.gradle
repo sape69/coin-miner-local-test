@@ -8,7 +8,7 @@ plugins {
 apply plugin: "com.google.gms.google-services"
 
 // ============================================================
-// 🐱 STELLURIINI - RELEASE SIGNING
+// STELLURIINI - RELEASE SIGNING
 // ============================================================
 
 def stelluriiniKeystoreFile =
@@ -30,7 +30,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-
         coreLibraryDesugaringEnabled true
     }
 
@@ -61,17 +60,15 @@ android {
         release {
             signingConfig = signingConfigs.release
 
-            // ==================================================
-            // DIAGNOSTIC TEST: R8 OPTIMIZATION DISABLED
-            // ==================================================
+            // R8 TEST: OBFUSCATION ONLY
+            minifyEnabled true
 
-            minifyEnabled false
-
-            // Keep resource shrinking disabled for the test.
+            // Keep resource shrinking disabled.
             shrinkResources false
 
-            proguardFiles getDefaultProguardFile(
-                "proguard-android-optimize.txt"
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
             )
         }
     }
