@@ -437,10 +437,19 @@ jobs:
           find . -type f -name "mapping.txt" \
             -not -path "./.git/*" -print
 
+          TARGET="build/app/outputs/mapping/release/mapping.txt"
+
           SOURCE=$(find . -type f \
             -path "*/outputs/mapping/release/mapping.txt" \
             -not -path "./.git/*" \
             -print -quit)
+
+          if [ -z "$SOURCE" ]; then
+            SOURCE=$(find . -type f \
+              -path "*/intermediates/mapping/release/minifyReleaseWithR8/mapping.txt" \
+              -not -path "./.git/*" \
+              -print -quit)
+          fi
 
           if [ -z "$SOURCE" ]; then
             echo "ERROR: R8 mapping.txt was not generated."
@@ -456,12 +465,16 @@ jobs:
             exit 1
           fi
 
-          TARGET="build/app/outputs/mapping/release/mapping.txt"
-
           mkdir -p "$(dirname "$TARGET")"
 
-          if [ "$SOURCE" != "$TARGET" ]; then
+          SOURCE_REAL=$(realpath "$SOURCE")
+          TARGET_REAL=$(realpath -m "$TARGET")
+
+          if [ "$SOURCE_REAL" != "$TARGET_REAL" ]; then
             cp "$SOURCE" "$TARGET"
+          else
+            echo "Source and target are the same file."
+            echo "Skipping copy."
           fi
 
           if [ ! -s "$TARGET" ]; then
