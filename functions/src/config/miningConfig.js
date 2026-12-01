@@ -21,8 +21,18 @@
 // ============================================================
 // 🧪 ADMOB TEST MODE
 // ============================================================
+//
+// TEMPORARY TEST MODE
+//
+// Google test ads are used during the AdMob suspension.
+// SSV verification is bypassed for Mining Start and Power Boost.
+//
+// IMPORTANT:
+// Set this back to false when returning to real AdMob ads.
+//
+// ============================================================
 
-const ADMOB_TEST_MODE = false;
+const ADMOB_TEST_MODE = true;
 
 
 // ============================================================
@@ -72,19 +82,6 @@ const MINING_PER_HASH_PER_HOUR = 0.10;
 // ============================================================
 // 📉 HALVING SYSTEM
 // ============================================================
-//
-// Halving is based on ALL registered users.
-//
-// User count includes:
-// - Users who are mining.
-// - Users who are not mining.
-//
-// Each milestone reduces the mining rate
-// by applying the corresponding multiplier.
-//
-// Halving is enabled and integrated into
-// the backend mining calculations.
-//
 
 const HALVING_ENABLED = true;
 
