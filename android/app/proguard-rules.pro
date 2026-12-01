@@ -25,3 +25,9 @@
 # Sovelluksen Android-käynnistysluokka.
 -keep class com.stelluriini.app.MainActivity { *; }
 
+# Flutter Play Store deferred components.
+# Sovellus ei käytä näitä komponentteja tässä testissä.
+-dontwarn com.google.android.play.core.**
+
+# Vanhan OkHttp-kirjaston valinnaiset gRPC-viittaukset.
+-dontwarn com.squareup.okhttp.**
