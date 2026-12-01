@@ -397,17 +397,17 @@ class _HomePageState extends State<HomePage>
   // ============================================================
 
   Future<void> _initialize() async {
-    // Load mining data and initialize AdMob in parallel. Home stays on the
-    // loading screen until both operations finish, so the first ad action
-    // cannot race against the initial rewarded-ad loading attempt.
+    // DIAGNOSTIC TEST:
+    // AdMob and UMP initialization are temporarily skipped.
+    // This test checks whether ad SDK startup is related
+    // to the app closing immediately after login.
+    //
+    // Mining status and all other startup functionality
+    // remain unchanged.
+
     try {
-      await Future.wait<void>(<Future<void>>[
-        _loadMiningStatus(),
-        _adManager.initialize(),
-      ]);
+      await _loadMiningStatus();
     } catch (error) {
-      // Both startup tasks normally handle their own errors. This fallback
-      // prevents an unexpected startup exception from leaving Home stuck.
       debugPrint('🐱 Home startup error: $error');
     }
 
@@ -415,28 +415,30 @@ class _HomePageState extends State<HomePage>
       return;
     }
 
-    // Show Home only after mining status and ad initialization/loading
-    // have completed (including ad-load failure callbacks).
     setState(() {
       _loading = false;
     });
 
     _startRefreshTimer();
 
-    // Non-critical information can still be loaded in the background.
+    // Load non-critical information in the background.
     unawaited(_loadAppVersion());
     unawaited(_loadUsername());
 
-    // Ask for notification permission and check updates after the first frame.
+    // Request notification permission and check updates
+    // after the first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
-      unawaited(_miningNotificationService.requestPermission());
+
+      unawaited(
+        _miningNotificationService.requestPermission(),
+      );
+
       unawaited(_checkForAppUpdate());
     });
   }
-
 
   // ============================================================
   // 📱 LOAD APP VERSION
