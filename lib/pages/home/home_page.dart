@@ -392,23 +392,25 @@ class _HomePageState extends State<HomePage>
     super.dispose();
   }
 
-  // ============================================================
+    // ============================================================
   // 🔄 INITIALIZE
   // ============================================================
 
   Future<void> _initialize() async {
-    // DIAGNOSTIC TEST:
-    // AdMob and UMP initialization are temporarily skipped.
-    // This test checks whether ad SDK startup is related
-    // to the app closing immediately after login.
-    //
-    // Mining status and all other startup functionality
-    // remain unchanged.
+    try {
+      // Initialize UMP consent and AdMob.
+      await _adManager.initialize();
+    } catch (error, stackTrace) {
+      debugPrint('🐱 AdMob initialization error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     try {
+      // Load mining status even if AdMob initialization fails.
       await _loadMiningStatus();
-    } catch (error) {
+    } catch (error, stackTrace) {
       debugPrint('🐱 Home startup error: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
 
     if (!mounted) {
@@ -439,7 +441,6 @@ class _HomePageState extends State<HomePage>
       unawaited(_checkForAppUpdate());
     });
   }
-
   // ============================================================
   // 📱 LOAD APP VERSION
   // ============================================================
