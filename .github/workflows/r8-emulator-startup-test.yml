@@ -2,6 +2,17 @@
 name: Stelluriini R8 Emulator Startup Test
 
 on:
+  push:
+    branches:
+      - test/r8-obfuscation-only
+    paths:
+      - ".github/workflows/r8-emulator-startup-test.yml"
+      - "android/app/proguard-rules.pro"
+      - "android/app/build.gradle"
+      - "android/gradle.properties"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "lib/**"
   workflow_dispatch:
     inputs:
       enable_shrinking:
@@ -69,7 +80,7 @@ jobs:
         run: |
           RULES="android/app/proguard-rules.pro"
 
-          if [ "${{ inputs.enable_shrinking }}" = "true" ]; then
+          if [ "${{ inputs.enable_shrinking || 'true' }}" = "true" ]; then
             sed -i '/^[[:space:]]*-dontshrink[[:space:]]*$/d' "$RULES"
           else
             grep -q '^[[:space:]]*-dontshrink[[:space:]]*$' "$RULES" \
@@ -131,6 +142,7 @@ jobs:
 
             adb shell am start -W \
               -n com.stelluriini.app/.MainActivity
+            START_RESULT=$?
 
             sleep 45
 
@@ -140,8 +152,10 @@ jobs:
 
             echo "APP_PID=$PID" \
               | tee -a emulator-test-output/test-result.txt
+            echo "ACTIVITY_START_EXIT_CODE=$START_RESULT" \
+              | tee -a emulator-test-output/test-result.txt
 
-            if [ -z "$PID" ]; then
+            if [ "$START_RESULT" -ne 0 ] || [ -z "$PID" ]; then
               echo "RESULT=FAIL_APP_PROCESS_NOT_RUNNING" \
                 | tee -a emulator-test-output/test-result.txt
 
@@ -173,7 +187,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: stelluriini-r8-emulator-test-${{ inputs.enable_shrinking }}
+          name: stelluriini-r8-emulator-test-${{ inputs.enable_shrinking || 'true' }}
           path: emulator-test-output/
           if-no-files-found: warn
           retention-days: 14
