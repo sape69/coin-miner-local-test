@@ -1,10 +1,11 @@
 
 # ============================================================
-# STELLURIINI - R8 SHRINKING TEST
+# STELLURIINI - R8 OBFUSCATION TEST
 # Branch: test/r8-obfuscation-only
 # ============================================================
 
-# Optimointi pois päältä tämän testin ajaksi.
+# Palautetaan toimiva asetus.
+-dontshrink
 -dontoptimize
 
 # Säilytetään tärkeät metadata-attribuutit.
