@@ -1,24 +1,23 @@
 
 # ============================================================
-# STELLURIINI - R8 OBFUSCATION ONLY
-# TESTED WORKING CONFIGURATION
+# STELLURIINI - R8 OBFUSCATION TEST
+# Branch: test/r8-obfuscation-only
 # ============================================================
 
-# Älä poista sovelluksen koodia.
+# Testataan tässä vaiheessa vain obfuskointia.
 -dontshrink
-
-# Älä optimoi koodia.
 -dontoptimize
 
-# Säilytä tärkeät metadata-attribuutit.
+# Säilytetään tärkeät metadata-attribuutit.
 -keepattributes *Annotation*
 -keepattributes Signature
 -keepattributes InnerClasses
 -keepattributes EnclosingMethod
 
-# Flutterin Android-embedding.
--keep class io.flutter.embedding.** { *; }
--keep class io.flutter.plugin.** { *; }
+# Flutterin Android-embedding:
+# Säilytetään luokat, mutta sallitaan nimien obfuskointi.
+-keep,allowobfuscation class io.flutter.embedding.** { *; }
+-keep,allowobfuscation class io.flutter.plugin.** { *; }
 
 # Flutterin generoitu plugin-rekisteröinti.
 -keep class io.flutter.plugins.GeneratedPluginRegistrant { *; }
