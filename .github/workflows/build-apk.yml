@@ -167,6 +167,40 @@ jobs:
           grep -A 8 "^  in_app_purchase:" pubspec.lock
           grep -A 8 "^  in_app_purchase_android:" pubspec.lock
 
+      - name: Report resolved Firebase and AdMob package versions
+        run: |
+          echo "=================================================="
+          echo "RESOLVED FIREBASE AND ADMOB DEPENDENCIES"
+          echo "=================================================="
+
+          echo "1. FLUTTER RESOLVED DEPENDENCY TREE"
+          flutter pub deps --style=compact | grep -E 'google_mobile_ads|firebase_auth|firebase_analytics|firebase_core|cloud_firestore|cloud_functions|firebase_app_check' || true
+
+          echo ""
+          echo "2. EXACT VERSIONS FROM pubspec.lock"
+
+          for PACKAGE in google_mobile_ads firebase_auth firebase_analytics firebase_core cloud_firestore cloud_functions firebase_app_check; do
+            VERSION=$(awk -v package="$PACKAGE" '
+              $0 == "  " package ":" { found=1; next }
+              found && /^  [^ ]/ { exit }
+              found && /    version:/ {
+                gsub(/"/, "", $2)
+                print $2
+                exit
+              }
+            ' pubspec.lock)
+
+            if [ -n "$VERSION" ]; then
+              echo "$PACKAGE = $VERSION"
+            else
+              echo "WARNING: $PACKAGE was not found in pubspec.lock"
+            fi
+          done
+
+          echo ""
+          echo "DEPENDENCY VERSION REPORT COMPLETED."
+          echo "=================================================="
+
       - name: Restore release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.STELLURIINI_UPLOAD_KEYSTORE_BASE64 }}
