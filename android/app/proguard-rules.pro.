@@ -22,18 +22,18 @@
 
 # ANDROIDX WORKMANAGER / ROOM
 -keep class androidx.work.impl.WorkDatabase_Impl {
-    public &lt;init&gt;();
+    public <init>();
 }
 
 -keep class androidx.work.impl.WorkDatabase { *; }
 -keep class androidx.work.impl.model.** { *; }
 
 -keep class * extends androidx.room.RoomDatabase {
-    public &lt;init&gt;();
+    public <init>();
 }
 
 -keep class * extends androidx.work.InputMerger {
-    public &lt;init&gt;();
+    public <init>();
 }
 
 # Flutter Play Store deferred components.
