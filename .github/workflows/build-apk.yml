@@ -442,7 +442,7 @@ jobs:
 
           echo "Checking whether R8 is enabled..."
 
-          if ! grep -Eq '^[[:space:]]*minifyEnabled[[:space:]]+true' "$GRADLE_FILE"; then
+          if ! grep -Eq '^[[:space:]]*minifyEnabled[[:space:]]*=?[[:space:]]*true' "$GRADLE_FILE"; then
             echo "R8 MINIFICATION IS DISABLED."
             echo "No mapping.txt file is expected."
             echo "Skipping R8 mapping verification."
