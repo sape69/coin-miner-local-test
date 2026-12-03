@@ -4,8 +4,8 @@
 # Branch: test/r8-obfuscation-only
 # ============================================================
 
-# Palautetaan toimiva asetus.
--dontshrink
+# R8 testissä kutistus on sallittu.
+# Optimointi pidetään toistaiseksi pois käytöstä.
 -dontoptimize
 
 # Säilytetään tärkeät metadata-attribuutit.
@@ -23,6 +23,29 @@
 
 # Sovelluksen Android-käynnistysluokka.
 -keep class com.stelluriini.app.MainActivity { *; }
+
+# ============================================================
+# ANDROIDX WORKMANAGER / ROOM
+# Korjaa WorkDatabase_Impl-luokan reflektiivisen luomisen.
+# ============================================================
+
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
+}
+
+-keep class androidx.work.impl.WorkDatabase { *; }
+
+-keep class androidx.work.impl.model.** { *; }
+
+# Säilytetään Room-tietokantojen konstruktorit.
+-keep class * extends androidx.room.RoomDatabase {
+    public <init>();
+}
+
+# WorkManagerin reflektiivisesti luomat InputMerger-luokat.
+-keep class * extends androidx.work.InputMerger {
+    public <init>();
+}
 
 # Flutter Play Store deferred components.
 -dontwarn com.google.android.play.core.**
