@@ -1,12 +1,11 @@
 
 # ============================================================
-# STELLURIINI - R8 OBFUSCATION TEST
+# STELLURIINI - R8 SHRINKING + OPTIMIZATION TEST
 # Branch: test/r8-obfuscation-only
 # ============================================================
 
-# R8 testissä kutistus on sallittu.
-# Optimointi pidetään toistaiseksi pois käytöstä.
--dontoptimize
+# R8 kutistus ja optimointi ovat nyt käytössä.
+# Älä lisää -dontshrink tai -dontoptimize tähän testiin.
 
 # Säilytetään tärkeät metadata-attribuutit.
 -keepattributes *Annotation*
@@ -26,7 +25,6 @@
 
 # ============================================================
 # ANDROIDX WORKMANAGER / ROOM
-# Korjaa WorkDatabase_Impl-luokan reflektiivisen luomisen.
 # ============================================================
 
 -keep class androidx.work.impl.WorkDatabase_Impl {
