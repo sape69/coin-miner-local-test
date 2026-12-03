@@ -7,12 +7,14 @@ on:
       - test/r8-obfuscation-only
     paths:
       - ".github/workflows/r8-emulator-startup-test.yml"
+      - ".github/scripts/r8-emulator-startup-test.sh"
       - "android/app/proguard-rules.pro"
       - "android/app/build.gradle"
       - "android/gradle.properties"
       - "pubspec.yaml"
       - "pubspec.lock"
       - "lib/**"
+
   workflow_dispatch:
     inputs:
       enable_shrinking:
@@ -106,8 +108,12 @@ jobs:
           flutter build apk --release
 
           mkdir -p emulator-test-output
+
           cp build/app/outputs/flutter-apk/app-release.apk \
             emulator-test-output/stelluriini-r8-test.apk
+
+          echo "Built APK:"
+          ls -lh emulator-test-output/stelluriini-r8-test.apk
 
       - name: Enable KVM
         run: |
@@ -130,71 +136,7 @@ jobs:
           disable-linux-hw-accel: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            set +e
-
-            APK="emulator-test-output/stelluriini-r8-test.apk"
-            LOG="emulator-test-output/logcat-startup.txt"
-
-            mkdir -p emulator-test-output
-            adb wait-for-device
-
-            adb install -r "$APK"
-            INSTALL_RESULT=$?
-
-            echo "APK_INSTALL_EXIT_CODE=$INSTALL_RESULT" \
-              | tee emulator-test-output/test-result.txt
-
-            if [ "$INSTALL_RESULT" -ne 0 ]; then
-              adb logcat -d > "$LOG"
-              exit 1
-            fi
-
-            adb logcat -c
-            adb shell am force-stop com.stelluriini.app
-
-            adb shell am start -W \
-              -n com.stelluriini.app/.MainActivity
-            START_RESULT=$?
-
-            sleep 45
-
-            adb logcat -d -v threadtime > "$LOG"
-
-            PID=$(adb shell pidof com.stelluriini.app | tr -d '\r')
-
-            echo "APP_PID=$PID" \
-              | tee -a emulator-test-output/test-result.txt
-            echo "ACTIVITY_START_EXIT_CODE=$START_RESULT" \
-              | tee -a emulator-test-output/test-result.txt
-
-            if [ "$START_RESULT" -ne 0 ] || [ -z "$PID" ]; then
-              echo "RESULT=FAIL_APP_PROCESS_NOT_RUNNING" \
-                | tee -a emulator-test-output/test-result.txt
-
-              grep -n -A 35 -B 10 -E \
-                'FATAL EXCEPTION|AndroidRuntime|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|Process: com.stelluriini.app' \
-                "$LOG" || true
-
-              exit 1
-            fi
-
-            if grep -q -E \
-              'FATAL EXCEPTION.*com.stelluriini.app|Process: com.stelluriini.app.*(crashed|died)' \
-              "$LOG"; then
-
-              echo "RESULT=FAIL_FATAL_EXCEPTION" \
-                | tee -a emulator-test-output/test-result.txt
-
-              grep -n -A 35 -B 10 -E \
-                'FATAL EXCEPTION|AndroidRuntime|UnsatisfiedLinkError|ClassNotFoundException|NoClassDefFoundError|Process: com.stelluriini.app' \
-                "$LOG" || true
-
-              exit 1
-            fi
-
-            echo "RESULT=PASS_APP_PROCESS_RUNNING" \
-              | tee -a emulator-test-output/test-result.txt
+          script: bash .github/scripts/r8-emulator-startup-test.sh
 
       - name: Upload APK and diagnostics
         if: always()
