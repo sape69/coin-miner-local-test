@@ -2335,23 +2335,15 @@ class _HomePageState extends State<HomePage>
         onLogoutPressed:
             _logout,
       ),
-      body:
-          StelluriiniSpaceBackground(
-        overlayOpacity: 0.48,
-        child: SafeArea(
-          child: _loading
-              ? const Center(
-                  child:
-                      CircularProgressIndicator(
-                    color: accentColor,
-                  ),
-                )
-              : RefreshIndicator(
+      body: _loading
+          ? _buildStartupLoadingScreen()
+          : StelluriiniSpaceBackground(
+              overlayOpacity: 0.48,
+              child: SafeArea(
+                child: RefreshIndicator(
                   color: accentColor,
-                  backgroundColor:
-                      cardColor,
-                  onRefresh:
-                      _loadMiningStatus,
+                  backgroundColor: cardColor,
+                  onRefresh: _loadMiningStatus,
                   child: ListView(
                     physics:
                         const AlwaysScrollableScrollPhysics(),
@@ -2441,6 +2433,65 @@ class _HomePageState extends State<HomePage>
                     ],
                   ),
                 ),
+              ),
+            ),
+    );
+  }
+
+  // ============================================================
+  // 🐱 STELLA STARTUP LOADING SCREEN
+  // ============================================================
+
+  Widget _buildStartupLoadingScreen() {
+    return Container(
+      color: backgroundColor,
+      child: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/stelluriini_logo.png',
+                width: 144,
+                height: 144,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.pets,
+                    size: 96,
+                    color: accentColor,
+                  );
+                },
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Stelluriini',
+                style: TextStyle(
+                  color: primaryTextColor,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Preparing Stella...',
+                style: TextStyle(
+                  color: Color(0xFFFFB7E8),
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 28),
+              const SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: accentColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
