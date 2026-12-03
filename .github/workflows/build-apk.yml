@@ -19,11 +19,9 @@ jobs:
       ANDROID_NDK_VERSION: "28.2.13676358"
 
     steps:
-      # 1. CHECKOUT
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # 2. FREE DISK SPACE
       - name: Free runner disk space
         run: |
           echo "DISK SPACE BEFORE CLEANUP"
@@ -39,7 +37,6 @@ jobs:
           echo "DISK SPACE AFTER CLEANUP"
           df -h
 
-      # 3. FLUTTER
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -47,14 +44,12 @@ jobs:
           channel: stable
           cache: true
 
-      # 4. JAVA
       - name: Setup Java 17
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
-      # 5. ANDROID SDK AND REQUIRED NDK
       - name: Setup Android SDK and NDK
         run: |
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
@@ -85,7 +80,6 @@ jobs:
 
           df -h
 
-      # 6. VERIFY FIREBASE
       - name: Verify Firebase configuration
         run: |
           FILE="android/app/google-services.json"
@@ -98,7 +92,6 @@ jobs:
 
           echo "Firebase configuration found."
 
-      # 7. VERIFY APPLICATION ID
       - name: Verify application ID
         run: |
           FILE="android/app/build.gradle"
@@ -118,7 +111,6 @@ jobs:
 
           echo "Application ID OK."
 
-      # 8. SET REQUIRED NDK VERSION
       - name: Configure Android NDK version
         run: |
           python3 - <<'PY'
@@ -161,11 +153,9 @@ jobs:
 
           grep -n "ndkVersion" android/app/build.gradle
 
-      # 9. FLUTTER CLEAN
       - name: Flutter clean
         run: flutter clean
 
-      # 10. PUB GET
       - name: Flutter pub get
         run: |
           flutter pub get
@@ -177,7 +167,6 @@ jobs:
           grep -A 8 "^  in_app_purchase:" pubspec.lock
           grep -A 8 "^  in_app_purchase_android:" pubspec.lock
 
-      # 11. RESTORE RELEASE KEYSTORE
       - name: Restore release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.STELLURIINI_UPLOAD_KEYSTORE_BASE64 }}
@@ -204,7 +193,6 @@ jobs:
 
           echo "Release keystore restored."
 
-      # 12. GENERATE APP ICON
       - name: Generate app icon
         run: |
           if [ ! -f assets/images/stelluriini_logo.png ]; then
@@ -214,11 +202,9 @@ jobs:
 
           dart run flutter_launcher_icons
 
-      # 13. FLUTTER ANALYZE
       - name: Flutter analyze
         run: flutter analyze --no-fatal-infos
 
-      # 14. FLUTTER TEST
       - name: Flutter test
         run: |
           if [ -d test ]; then
@@ -228,7 +214,6 @@ jobs:
             echo "Skipping Flutter tests."
           fi
 
-      # 15. VERIFY RELEASE KEYSTORE
       - name: Verify release keystore
         env:
           KEYSTORE_PASSWORD: ${{ secrets.STELLURIINI_KEYSTORE_PASSWORD }}
@@ -246,7 +231,6 @@ jobs:
 
           echo "Release keystore verification PASSED."
 
-      # 16. BUILD RELEASE APP BUNDLE
       - name: Build release App Bundle
         env:
           STELLURIINI_KEYSTORE_PASSWORD: ${{ secrets.STELLURIINI_KEYSTORE_PASSWORD }}
@@ -269,7 +253,6 @@ jobs:
 
           echo "AAB BUILD COMPLETED."
 
-      # 17. VERIFY APP BUNDLE
       - name: Verify App Bundle
         run: |
           AAB="build/app/outputs/bundle/release/app-release.aab"
@@ -282,7 +265,6 @@ jobs:
           echo "App Bundle successfully created:"
           ls -lh "$AAB"
 
-      # 18. BUILD RELEASE APK
       - name: Build release APK
         env:
           STELLURIINI_KEYSTORE_PASSWORD: ${{ secrets.STELLURIINI_KEYSTORE_PASSWORD }}
@@ -293,7 +275,6 @@ jobs:
 
           flutter build apk --release
 
-      # 19. VERIFY APK
       - name: Verify APK
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
@@ -306,7 +287,6 @@ jobs:
           echo "APK successfully created:"
           ls -lh "$APK"
 
-      # 20. DIAGNOSE FINAL ANDROID SDK AND DEPENDENCIES
       - name: Diagnose final Android SDK and dependencies
         if: always()
         run: |
@@ -425,7 +405,6 @@ jobs:
           echo "ANDROID SDK DIAGNOSTICS COMPLETED"
           echo "=================================================="
 
-      # 21. FIND AND VERIFY R8 MAPPING
       - name: Find and verify R8 mapping
         run: |
           echo "=================================================="
@@ -442,11 +421,10 @@ jobs:
 
           echo "Checking whether R8 is enabled..."
 
-          if ! grep -Eq '^[[:space:]]*minifyEnabled[[:space:]]+true' "$GRADLE_FILE"; then
-            echo "R8 MINIFICATION IS DISABLED."
-            echo "No mapping.txt file is expected."
-            echo "Skipping R8 mapping verification."
-            exit 0
+          if ! grep -Eq '^[[:space:]]*minifyEnabled[[:space:]]*=?[[:space:]]*true([[:space:]]|$)' "$GRADLE_FILE"; then
+            echo "ERROR: R8 MINIFICATION IS NOT ENABLED."
+            echo "Expected minifyEnabled true in $GRADLE_FILE"
+            exit 1
           fi
 
           echo "R8 is enabled. Searching for mapping.txt..."
@@ -468,9 +446,7 @@ jobs:
 
           if [ -z "$SOURCE" ]; then
             echo "ERROR: R8 is enabled but mapping.txt was not generated."
-
             find . -type d -path "*/outputs/mapping*" -print
-
             exit 1
           fi
 
@@ -496,8 +472,7 @@ jobs:
 
           ls -lh "$TARGET"
 
-      # 22. UPLOAD RELEASE FILES AND OPTIONAL R8 MAPPING
-      - name: Upload release files and optional R8 mapping
+      - name: Upload release files and R8 mapping
         uses: actions/upload-artifact@v7
         with:
           name: stelluriini-release
@@ -505,17 +480,15 @@ jobs:
             build/app/outputs/bundle/release/app-release.aab
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/mapping/release/mapping.txt
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
 
-      # 23. REMOVE TEMPORARY RELEASE KEYSTORE
       - name: Remove temporary release keystore
         if: always()
         run: |
           rm -f android/stelluriini-upload-keystore.jks
           echo "Temporary release keystore removed."
 
-      # 24. BUILD SUMMARY
       - name: Build summary
         if: success()
         run: |
@@ -552,13 +525,7 @@ jobs:
           echo "Release keystore: VERIFIED"
           echo "App Bundle: PASSED"
           echo "APK build: PASSED"
-
-          if [ -s "build/app/outputs/mapping/release/mapping.txt" ]; then
-            echo "R8 mapping: VERIFIED"
-          else
-            echo "R8 mapping: NOT GENERATED (R8 disabled)"
-          fi
-
+          echo "R8 mapping: VERIFIED"
           echo "Android SDK diagnostics: COMPLETED"
           echo "Artifact: stelluriini-release"
           echo "Retention: 7 days"

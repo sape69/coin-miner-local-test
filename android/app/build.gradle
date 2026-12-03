@@ -61,17 +61,16 @@ android {
         release {
             signingConfig = signingConfigs.release
 
-            // ==================================================
-            // DIAGNOSTIC TEST: R8 OPTIMIZATION DISABLED
-            // ==================================================
+            // R8 SHRINKING + OPTIMIZATION ENABLED
+            minifyEnabled true
 
-            minifyEnabled false
-
-            // Keep resource shrinking disabled for the test.
+            // Resource shrinking remains disabled.
             shrinkResources false
 
-            proguardFiles getDefaultProguardFile(
-                "proguard-android-optimize.txt"
+            // Android default rules + Stelluriini custom rules.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
             )
         }
     }
