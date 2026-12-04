@@ -8,19 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_gate.dart';
 import 'services/mining_notification_service.dart';
+import 'widgets/stelluriini_logo.dart';
 
 // ============================================================
-// 🐱 STELLURIINI - FAST STARTUP + FIREBASE APP CHECK
-// ============================================================
-//
-// 1. Flutter UI opens immediately.
-// 2. Firebase initializes in the background.
-// 3. Firebase App Check starts with Play Integrity on Android.
-// 4. AuthGate opens after Firebase and App Check initialization.
-// 5. Optional services initialize after the first UI frame.
-//
-// App Check enforcement is NOT enabled here.
-//
+// STELLURIINI - FAST STARTUP + FIREBASE APP CHECK
 // ============================================================
 
 Future<void> main() async {
@@ -36,16 +27,15 @@ Future<void> main() async {
 // ============================================================
 
 Future<void> initializeBackgroundServices() async {
-  // MINING NOTIFICATIONS
   try {
     await MiningNotificationService.instance.initialize();
 
     debugPrint(
-      '🐱 Stelluriini: Mining notifications initialized.',
+      'Stelluriini: Mining notifications initialized.',
     );
   } catch (error, stackTrace) {
     debugPrint(
-      '🐱 Stelluriini: Notification initialization error: $error',
+      'Stelluriini: Notification initialization error: $error',
     );
     debugPrintStack(stackTrace: stackTrace);
   }
@@ -84,21 +74,20 @@ class _StelluriiniBootstrapAppState
       await Firebase.initializeApp();
 
       debugPrint(
-        '🐱 Stelluriini: Firebase initialized successfully.',
+        'Stelluriini: Firebase initialized successfully.',
       );
 
-      // APP CHECK - PLAY INTEGRITY
       try {
         await FirebaseAppCheck.instance.activate(
           providerAndroid: const AndroidPlayIntegrityProvider(),
         );
 
         debugPrint(
-          '🐱 Stelluriini: Firebase App Check activated (Play Integrity).',
+          'Stelluriini: Firebase App Check activated.',
         );
       } catch (error, stackTrace) {
         debugPrint(
-          '🐱 Stelluriini: App Check activation error: $error',
+          'Stelluriini: App Check activation error: $error',
         );
         debugPrintStack(stackTrace: stackTrace);
       }
@@ -112,7 +101,7 @@ class _StelluriiniBootstrapAppState
       });
     } catch (error, stackTrace) {
       debugPrint(
-        '🐱 Stelluriini: Firebase initialization failed: $error',
+        'Stelluriini: Firebase initialization failed: $error',
       );
       debugPrintStack(stackTrace: stackTrace);
 
@@ -143,7 +132,7 @@ class _StelluriiniBootstrapAppState
 }
 
 // ============================================================
-// IMMEDIATE LOADING SCREEN
+// LOADING SCREEN - STELLURIINI LOGO
 // ============================================================
 
 class StelluriiniLoadingApp extends StatelessWidget {
@@ -154,7 +143,6 @@ class StelluriiniLoadingApp extends StatelessWidget {
   static const Color backgroundColor = Color(0xFF120B24);
   static const Color purpleColor = Color(0xFFB58CFF);
   static const Color pinkColor = Color(0xFFFFB7E8);
-  static const Color textColor = Color(0xFFF8F4FF);
 
   @override
   Widget build(BuildContext context) {
@@ -176,22 +164,10 @@ class StelluriiniLoadingApp extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.pets,
-                  size: 76,
-                  color: purpleColor,
+                const StelluriiniLogo(
+                  size: 148,
                 ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Stelluriini',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 28),
                 const Text(
                   'Preparing Stella...',
                   style: TextStyle(
@@ -250,10 +226,8 @@ class StartupErrorApp extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.pets,
-                    size: 64,
-                    color: Color(0xFFB58CFF),
+                  const StelluriiniLogo(
+                    size: 120,
                   ),
                   const SizedBox(height: 20),
                   const Text(
@@ -316,7 +290,6 @@ class StelluriiniApp extends StatefulWidget {
 }
 
 class _StelluriiniAppState extends State<StelluriiniApp> {
-  // LANGUAGE
   String _languageCode = 'en';
 
   static const String _languageKey = 'stelluriini_language';
@@ -334,7 +307,6 @@ class _StelluriiniAppState extends State<StelluriiniApp> {
     });
   }
 
-  // LOAD LANGUAGE
   Future<void> _loadLanguage() async {
     try {
       final SharedPreferences preferences =
@@ -352,13 +324,12 @@ class _StelluriiniAppState extends State<StelluriiniApp> {
       });
     } catch (error, stackTrace) {
       debugPrint(
-        '🐱 Stelluriini: Language load error: $error',
+        'Stelluriini: Language load error: $error',
       );
       debugPrintStack(stackTrace: stackTrace);
     }
   }
 
-  // CHANGE LANGUAGE
   Future<void> _changeLanguage(String language) async {
     try {
       final SharedPreferences preferences =
@@ -378,13 +349,12 @@ class _StelluriiniAppState extends State<StelluriiniApp> {
       });
     } catch (error, stackTrace) {
       debugPrint(
-        '🐱 Stelluriini: Language save error: $error',
+        'Stelluriini: Language save error: $error',
       );
       debugPrintStack(stackTrace: stackTrace);
     }
   }
 
-  // BUILD
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
