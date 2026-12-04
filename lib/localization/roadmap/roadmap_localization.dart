@@ -145,7 +145,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Potential Future Withdrawals',
       'withdrawalDescription':
-          'A possible future withdrawal system will be designed separately and its terms will be announced before implementation.',
+          'The long-term goal is to develop a system that may allow eligible virtual mining points to be converted into real STL tokens on Solana. This feature is not available yet, and conversion is not guaranteed. Eligibility and conditions will be announced if the feature is introduced.',
 
       'plannedMinimumWithdrawal': 'Planned minimum withdrawal',
       'networkFee': 'User pays the Solana network fee.',
@@ -257,7 +257,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Mahdolliset tulevat nostot',
       'withdrawalDescription':
-          'Mahdollinen tuleva nostojärjestelmä suunnitellaan erikseen, ja sen ehdot ilmoitetaan ennen käyttöönottoa.',
+          'Pitkän aikavälin tavoitteena on kehittää järjestelmä, joka voisi mahdollistaa hyväksyttävien virtuaalisten louhintapisteiden vaihtamisen oikeiksi STL-tokeneiksi Solanassa. Ominaisuus ei ole vielä käytössä, eikä vaihtoa taata. Kelpoisuus ja ehdot ilmoitetaan, jos ominaisuus otetaan käyttöön.',
 
       'plannedMinimumWithdrawal': 'Suunniteltu vähimmäisnosto',
       'networkFee': 'Käyttäjä maksaa Solanan verkkomaksun.',
@@ -293,7 +293,9 @@ class RoadmapLocalization {
           'Roadmap kuvaa Stelluriinin suunniteltua kehityssuuntaa. Vaiheet, ominaisuudet ja aikataulut voivat muuttua projektin kehityksen aikana.',
 
       'footer': 'STELLA • STELLURIINI • STL • SOLANA',
-    },    // ========================================================
+    },
+
+    // ========================================================
     // 🇩🇪 GERMAN
     // ========================================================
 
@@ -367,7 +369,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Mögliche zukünftige Auszahlungen',
       'withdrawalDescription':
-          'Ein mögliches zukünftiges Auszahlungssystem wird separat entwickelt. Die Bedingungen werden vor der Einführung bekannt gegeben.',
+          'Das langfristige Ziel ist die Entwicklung eines Systems, das es ermöglichen könnte, berechtigte virtuelle Mining-Punkte in echte STL-Token auf Solana umzuwandeln. Diese Funktion ist noch nicht verfügbar, und eine Umwandlung wird nicht garantiert. Teilnahmebedingungen und Voraussetzungen werden bekannt gegeben, falls die Funktion eingeführt wird.',
 
       'plannedMinimumWithdrawal': 'Geplante Mindestauszahlung',
       'networkFee': 'Der Benutzer trägt die Solana-Netzwerkgebühr.',
@@ -479,7 +481,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Posibles retiros futuros',
       'withdrawalDescription':
-          'Un posible sistema de retiros futuro se diseñará por separado y sus condiciones se anunciarán antes de su implementación.',
+          'El objetivo a largo plazo es desarrollar un sistema que pueda permitir convertir los puntos virtuales de minería que cumplan los requisitos en tokens STL reales en Solana. Esta función aún no está disponible y la conversión no está garantizada. Los requisitos y las condiciones se anunciarán si se introduce esta función.',
 
       'plannedMinimumWithdrawal': 'Retiro mínimo previsto',
       'networkFee': 'El usuario paga la comisión de red de Solana.',
@@ -515,7 +517,9 @@ class RoadmapLocalization {
           'La hoja de ruta describe la dirección de desarrollo prevista de Stelluriini. Las fases, funciones y fechas pueden cambiar durante el desarrollo del proyecto.',
 
       'footer': 'STELLA • STELLURIINI • STL • SOLANA',
-    },    // ========================================================
+    },
+
+    // ========================================================
     // 🇫🇷 FRENCH
     // ========================================================
 
@@ -589,7 +593,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Retraits futurs possibles',
       'withdrawalDescription':
-          'Un éventuel système de retrait futur sera conçu séparément et ses conditions seront annoncées avant sa mise en œuvre.',
+          'L’objectif à long terme est de développer un système qui pourrait permettre de convertir les points virtuels de minage éligibles en véritables tokens STL sur Solana. Cette fonctionnalité n’est pas encore disponible et la conversion n’est pas garantie. Les critères d’éligibilité et les conditions seront annoncés si cette fonctionnalité est mise en place.',
 
       'plannedMinimumWithdrawal': 'Retrait minimum prévu',
       'networkFee': 'L’utilisateur paie les frais du réseau Solana.',
@@ -701,7 +705,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': '未来可能的提现',
       'withdrawalDescription':
-          '未来可能推出的提现系统将单独设计，并在实施前公布具体条件。',
+          '长期目标是开发一种系统，使符合条件的虚拟挖矿积分未来有可能兑换为 Solana 区块链上的真实 STL 代币。该功能目前尚未推出，兑换也不作保证。如果推出此功能，相关资格要求和条件将另行公布。',
 
       'plannedMinimumWithdrawal': '计划中的最低提现额度',
       'networkFee': '用户承担 Solana 网络费用。',
@@ -737,7 +741,9 @@ class RoadmapLocalization {
           '路线图描述了 Stelluriini 计划中的发展方向。项目开发过程中，阶段、功能和时间安排可能发生变化。',
 
       'footer': 'STELLA • STELLURIINI • STL • SOLANA',
-    },    // ========================================================
+    },
+
+    // ========================================================
     // 🇻🇳 VIETNAMESE
     // ========================================================
 
@@ -811,7 +817,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': 'Khả năng rút tiền trong tương lai',
       'withdrawalDescription':
-          'Một hệ thống rút tiền trong tương lai nếu được triển khai sẽ được thiết kế riêng và các điều khoản sẽ được công bố trước khi thực hiện.',
+          'Mục tiêu dài hạn là phát triển một hệ thống có thể cho phép đổi điểm khai thác ảo đủ điều kiện thành token STL thực trên Solana. Tính năng này hiện chưa khả dụng và việc quy đổi không được đảm bảo. Điều kiện và tiêu chí đủ điều kiện sẽ được công bố nếu tính năng này được triển khai.',
 
       'plannedMinimumWithdrawal': 'Mức rút tối thiểu dự kiến',
       'networkFee': 'Người dùng thanh toán phí mạng Solana.',
@@ -923,7 +929,7 @@ class RoadmapLocalization {
 
       'withdrawalTitle': '将来の出金の可能性',
       'withdrawalDescription':
-          '将来的に出金システムを導入する場合は別途設計し、実装前に条件を発表します。',
+          '長期的な目標は、条件を満たす仮想マイニングポイントを Solana 上の実際の STL トークンに交換できる可能性のあるシステムを開発することです。この機能はまだ利用できず、交換は保証されません。機能が導入される場合、対象条件と利用条件を発表します。',
 
       'plannedMinimumWithdrawal': '予定されている最低出金額',
       'networkFee': 'Solana ネットワーク手数料はユーザーが負担します。',
