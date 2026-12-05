@@ -23,6 +23,7 @@ import '../referrals/referrals_page.dart';
 import '../premium/premium_page.dart';
 import '../roadmap/roadmap_page.dart';
 import '../stella_world/stella_world_page.dart';
+import '../weekly_adventure/weekly_adventure_page.dart';
 import '../whitepaper/whitepaper_page.dart';
 import 'cat_fact_card.dart';
 import 'dialogs/app_update_dialog.dart';
@@ -1796,6 +1797,14 @@ class _HomePageState extends State<HomePage>
     );
   }
 
+  void _openWeeklyAdventure() {
+    _openPage(
+      WeeklyAdventurePage(
+        languageCode: widget.languageCode,
+      ),
+    );
+  }
+
   Future<void> _openPremium() async {
     await _openPage(
       PremiumPage(
@@ -2328,6 +2337,8 @@ class _HomePageState extends State<HomePage>
             _openGuild,
         onStellaWorldPressed:
             _openStellaWorld,
+        onWeeklyAdventurePressed:
+            _openWeeklyAdventure,
         onPremiumPressed:
             _openPremium,
         onAccountDeletionPressed:
