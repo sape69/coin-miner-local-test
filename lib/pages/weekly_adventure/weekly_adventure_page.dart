@@ -717,21 +717,47 @@ class _WeeklyAdventurePageState
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: _surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: _pink.withValues(alpha: 0.2),
+          color: _pink.withValues(alpha: 0.24),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: _purple.withValues(alpha: 0.08),
+            blurRadius: 22,
+            spreadRadius: 1,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.collections_bookmark_outlined,
-                color: _pink,
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      _pink.withValues(alpha: 0.22),
+                      _purple.withValues(alpha: 0.18),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  border: Border.all(
+                    color: _pink.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.collections_bookmark_rounded,
+                  color: _pink,
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: 9),
+              const SizedBox(width: 11),
               Expanded(
                 child: Text(
                   _textFor('collection'),
@@ -742,66 +768,167 @@ class _WeeklyAdventurePageState
                   ),
                 ),
               ),
-              Text(
-                '${found.length}/7',
-                style: const TextStyle(
-                  color: _gold,
-                  fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: _gold.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _gold.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Text(
+                  '${found.length}/7',
+                  style: const TextStyle(
+                    color: _gold,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           if (found.isEmpty)
-            Text(
-              _textFor('reward'),
-              style: const TextStyle(
-                color: _muted,
-                fontSize: 13,
-                height: 1.5,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.035),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.07),
+                ),
+              ),
+              child: Text(
+                _textFor('reward'),
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
               ),
             )
           else
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: found.map((item) {
-                return Container(
-                  width: 82,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _purple.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: _purple.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(
-                        _iconFor(item.id),
-                        color: _gold,
-                        size: 25,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 300 ? 3 : 2;
+                final cardWidth = (
+                  constraints.maxWidth - ((columns - 1) * 10)
+                ) / columns;
+
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: found.map((item) {
+                    return Container(
+                      width: cardWidth,
+                      constraints: const BoxConstraints(
+                        minHeight: 132,
                       ),
-                      const SizedBox(height: 7),
-                      Text(
-                        item.itemName,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _text,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
+                      padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            _purple.withValues(alpha: 0.20),
+                            const Color(0xFF2A1745),
+                            _pink.withValues(alpha: 0.09),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
+                        borderRadius: BorderRadius.circular(17),
+                        border: Border.all(
+                          color: _purple.withValues(alpha: 0.38),
+                          width: 1.1,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _purple.withValues(alpha: 0.10),
+                            blurRadius: 13,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: Icon(
+                              Icons.auto_awesome,
+                              size: 15,
+                              color: _gold.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      _gold.withValues(alpha: 0.22),
+                                      _pink.withValues(alpha: 0.18),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  border: Border.all(
+                                    color: _gold.withValues(alpha: 0.48),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: _gold.withValues(alpha: 0.10),
+                                      blurRadius: 12,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  _iconFor(item.id),
+                                  color: _gold,
+                                  size: 27,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '#${item.day}',
+                                style: TextStyle(
+                                  color: _pink.withValues(alpha: 0.9),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item.itemName,
+                                textAlign: TextAlign.center,
+                                softWrap: true,
+                                maxLines: 3,
+                                overflow: TextOverflow.visible,
+                                style: const TextStyle(
+                                  color: _text,
+                                  fontSize: 11,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
                 );
-              }).toList(),
+              },
             ),
         ],
       ),
