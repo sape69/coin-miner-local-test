@@ -18,13 +18,24 @@ const {
 } = require("./src/functions/autoMining/autoMiningScheduler");
 
 // 🎁 DAILY CHECK-IN
-const { dailyCheckIn } = require("./src/functions/dailyFunctions");
+const {
+  dailyCheckIn,
+} = require("./src/functions/dailyFunctions");
+
+// 🌌 STELLA'S WEEKLY ADVENTURE
+const {
+  getWeeklyAdventure,
+} = require("./src/functions/weeklyAdventureFunctions");
 
 // 📺 ADMOB SSV
-const { adMobReward } = require("./src/functions/adFunctions");
+const {
+  adMobReward,
+} = require("./src/functions/adFunctions");
 
 // 📜 TRANSACTION HISTORY
-const { getTransactionHistory } = require("./src/functions/historyFunctions");
+const {
+  getTransactionHistory,
+} = require("./src/functions/historyFunctions");
 
 // 🏆 ACHIEVEMENTS
 const {
@@ -39,7 +50,9 @@ const {
 } = require("./src/functions/userFunctions");
 
 // 🗑️ ACCOUNT
-const { deleteAccount } = require("./src/functions/accountFunctions");
+const {
+  deleteAccount,
+} = require("./src/functions/accountFunctions");
 
 // 🌐 ACCOUNT DELETION REQUEST
 const {
@@ -113,6 +126,12 @@ exports.premiumPlusAutoMiningScheduler =
 // ============================================================
 
 exports.dailyCheckIn = dailyCheckIn;
+
+// ============================================================
+// 🌌 STELLA'S WEEKLY ADVENTURE EXPORT
+// ============================================================
+
+exports.getWeeklyAdventure = getWeeklyAdventure;
 
 // ============================================================
 // 📺 ADMOB SSV EXPORT
