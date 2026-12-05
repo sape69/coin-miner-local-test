@@ -1,0 +1,93 @@
+name: Deploy Stella Weekly Adventure Function
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-weekly-adventure:
+    name: Validate and Deploy Only getWeeklyAdventure
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Confirm selected branch
+        run: |
+          echo "Selected branch: ${GITHUB_REF_NAME}"
+
+          if [ "${GITHUB_REF_NAME}" != "test/weekly-adventure" ]; then
+            echo "ERROR: This workflow may only deploy from test/weekly-adventure."
+            exit 1
+          fi
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Functions dependencies
+        working-directory: functions
+        run: npm install
+
+      - name: Check JavaScript syntax
+        working-directory: functions
+        run: |
+          set -e
+
+          find . \
+            -type d -name node_modules -prune \
+            -o \
+            -type f -name "*.js" -print0 \
+            | xargs -0 -r -n 1 node --check
+
+          echo "All Functions JavaScript files passed syntax checks."
+
+      - name: Verify Weekly Adventure export
+        working-directory: functions
+        run: |
+          set -e
+
+          grep -q 'exports.getWeeklyAdventure = getWeeklyAdventure;' index.js
+          test -f src/functions/weeklyAdventureFunctions.js
+
+          echo "Weekly Adventure function export verified."
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Authenticate Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: stelluriini
+
+      - name: Confirm Firebase project
+        run: |
+          echo "Deployment target: stelluriini"
+          gcloud config set project stelluriini
+          test "$(gcloud config get-value project 2>/dev/null)" = "stelluriini"
+
+      - name: Deploy only Weekly Adventure callable
+        run: |
+          firebase deploy \
+            --only functions:getWeeklyAdventure \
+            --project stelluriini \
+            --non-interactive
+
+      - name: Verify deployed function
+        run: |
+          firebase functions:list \
+            --project stelluriini \
+            | grep -F "getWeeklyAdventure"
+
+          echo "Weekly Adventure deployment verified."
