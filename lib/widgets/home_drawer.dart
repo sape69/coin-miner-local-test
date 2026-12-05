@@ -8,7 +8,7 @@ import '../pages/admin/admin_dashboard_page.dart';
 import 'cat_avatar.dart';
 
 // ============================================================
-// 🐱 STELLURIINI / STELLA HOME DRAWER
+// STELLURIINI / STELLA HOME DRAWER
 // ============================================================
 
 const Color backgroundColor = Color(0xFF120B24);
@@ -20,7 +20,7 @@ const Color logoutColor = Color(0xFFFF8A8A);
 const Color deleteAccountColor = Color(0xFFFF6B7A);
 
 // ============================================================
-// 🐱 HOME DRAWER
+// HOME DRAWER
 // ============================================================
 
 class HomeDrawer extends StatefulWidget {
@@ -33,9 +33,10 @@ class HomeDrawer extends StatefulWidget {
 
   final VoidCallback? onHalvingPressed;
   final VoidCallback? onPremiumPressed;
-
   final VoidCallback? onStellaWorldPressed;
   final VoidCallback? onGuildPressed;
+  final VoidCallback? onWeeklyAdventurePressed;
+
   final VoidCallback onAchievementsPressed;
   final VoidCallback onTransactionHistoryPressed;
   final VoidCallback onReferralPressed;
@@ -53,6 +54,7 @@ class HomeDrawer extends StatefulWidget {
     this.onPremiumPressed,
     this.onStellaWorldPressed,
     this.onGuildPressed,
+    this.onWeeklyAdventurePressed,
     required this.onAchievementsPressed,
     required this.onTransactionHistoryPressed,
     required this.onReferralPressed,
@@ -65,7 +67,7 @@ class HomeDrawer extends StatefulWidget {
 }
 
 // ============================================================
-// 🐱 HOME DRAWER STATE
+// HOME DRAWER STATE
 // ============================================================
 
 class _HomeDrawerState extends State<HomeDrawer> {
@@ -89,7 +91,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🔐 ADMIN CLAIM CHECK
+  // ADMIN CLAIM CHECK
   // ==========================================================
 
   Future<void> _checkAdminAccess() async {
@@ -107,8 +109,6 @@ class _HomeDrawerState extends State<HomeDrawer> {
         return;
       }
 
-      // Haetaan tuore ID-token, jotta uusi admin-claim
-      // tulee varmasti näkyviin.
       final IdTokenResult tokenResult =
           await user.getIdTokenResult(true);
 
@@ -132,11 +132,10 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🛡️ OPEN ADMIN DASHBOARD
+  // OPEN ADMIN DASHBOARD
   // ==========================================================
 
   Future<void> _openAdminDashboard() async {
-    // Tarkistetaan claim vielä ennen sivun avaamista.
     try {
       final User? user =
           FirebaseAuth.instance.currentUser;
@@ -195,7 +194,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // ✨ STELLA STAR
+  // STELLA STAR
   // ==========================================================
 
   Widget _stellaStar({
@@ -210,7 +209,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 📋 COMPACT MENU ITEM
+  // COMPACT MENU ITEM
   // ==========================================================
 
   Widget _menuItem({
@@ -297,7 +296,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🛡️ ADMIN MENU ITEM
+  // ADMIN MENU ITEM
   // ==========================================================
 
   Widget _adminMenuItem() {
@@ -315,7 +314,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 📉 HALVING MENU ITEM
+  // HALVING MENU ITEM
   // ==========================================================
 
   Widget _halvingItem() {
@@ -333,25 +332,20 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // ⭐ PREMIUM MENU ITEM
+  // PREMIUM MENU ITEM
   // ==========================================================
 
   Widget _premiumItem() {
-    final bool isFinnish =
-        widget.languageCode.toLowerCase() == 'fi';
-
     return _menuItem(
       icon: Icons.workspace_premium_rounded,
-      title: isFinnish
-          ? 'Stelluriini Premium'
-          : 'Stelluriini Premium',
+      title: 'Stelluriini Premium',
       onTap: widget.onPremiumPressed!,
       iconColor: goldAccentColor,
     );
   }
 
   // ==========================================================
-  // 🐱 GUILD MENU ITEM
+  // GUILD MENU ITEM
   // ==========================================================
 
   Widget _guildItem() {
@@ -367,7 +361,25 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 👥 REFERRAL
+  // WEEKLY ADVENTURE MENU ITEM
+  // ==========================================================
+
+  Widget _weeklyAdventureItem() {
+    final bool isFinnish =
+        widget.languageCode.toLowerCase().startsWith('fi');
+
+    return _menuItem(
+      icon: Icons.auto_awesome,
+      title: isFinnish
+          ? 'Stellan viikkoseikkailu'
+          : "Stella's Weekly Adventure",
+      onTap: widget.onWeeklyAdventurePressed!,
+      iconColor: goldAccentColor,
+    );
+  }
+
+  // ==========================================================
+  // REFERRAL
   // ==========================================================
 
   Widget _referralItem() {
@@ -379,7 +391,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🗑️ ACCOUNT DELETION
+  // ACCOUNT DELETION
   // ==========================================================
 
   Widget _accountDeletionItem() {
@@ -444,7 +456,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🚪 LOGOUT
+  // LOGOUT
   // ==========================================================
 
   Widget _logoutItem() {
@@ -509,7 +521,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🐱 COMPACT STELLA AVATAR
+  // COMPACT STELLA AVATAR
   // ==========================================================
 
   Widget _stellaAvatar() {
@@ -548,7 +560,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // ✨ COMPACT HEADER
+  // COMPACT HEADER
   // ==========================================================
 
   Widget _header() {
@@ -688,7 +700,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🐾 FOOTER
+  // FOOTER
   // ==========================================================
 
   Widget _footer() {
@@ -776,7 +788,7 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
-  // 🏠 BUILD
+  // BUILD
   // ==========================================================
 
   @override
@@ -854,6 +866,10 @@ class _HomeDrawerState extends State<HomeDrawer> {
                       onTap: widget.onStellaWorldPressed!,
                       iconColor: accentColor,
                     ),
+
+                  // STELLA'S WEEKLY ADVENTURE
+                  if (widget.onWeeklyAdventurePressed != null)
+                    _weeklyAdventureItem(),
 
                   // REFERRALS
                   _referralItem(),
