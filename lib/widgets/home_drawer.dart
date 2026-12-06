@@ -36,6 +36,7 @@ class HomeDrawer extends StatefulWidget {
   final VoidCallback? onStellaWorldPressed;
   final VoidCallback? onGuildPressed;
   final VoidCallback? onWeeklyAdventurePressed;
+  final VoidCallback? onSpaceAdventurePressed;
 
   final VoidCallback onAchievementsPressed;
   final VoidCallback onTransactionHistoryPressed;
@@ -55,6 +56,7 @@ class HomeDrawer extends StatefulWidget {
     this.onStellaWorldPressed,
     this.onGuildPressed,
     this.onWeeklyAdventurePressed,
+    this.onSpaceAdventurePressed,
     required this.onAchievementsPressed,
     required this.onTransactionHistoryPressed,
     required this.onReferralPressed,
@@ -379,6 +381,24 @@ class _HomeDrawerState extends State<HomeDrawer> {
   }
 
   // ==========================================================
+  // ============================================================
+  // STELLA SPACE ADVENTURE MENU ITEM
+  // ============================================================
+
+  Widget _spaceAdventureItem() {
+    final bool isFinnish =
+        widget.languageCode.toLowerCase().startsWith('fi');
+
+    return _menuItem(
+      icon: Icons.rocket_launch_rounded,
+      title: isFinnish
+          ? 'Stellan tähtilento'
+          : "Stella's Star Flight",
+      onTap: widget.onSpaceAdventurePressed!,
+      iconColor: accentColor,
+    );
+  }
+
   // REFERRAL
   // ==========================================================
 
@@ -870,6 +890,10 @@ class _HomeDrawerState extends State<HomeDrawer> {
                   // STELLA'S WEEKLY ADVENTURE
                   if (widget.onWeeklyAdventurePressed != null)
                     _weeklyAdventureItem(),
+
+                  // STELLA SPACE ADVENTURE
+                  if (widget.onSpaceAdventurePressed != null)
+                    _spaceAdventureItem(),
 
                   // REFERRALS
                   _referralItem(),
