@@ -32,6 +32,7 @@ class _StellaSpaceAdventurePageState extends State<StellaSpaceAdventurePage>
   double _elapsed = 0;
   double _spawnTimer = 0;
   double _lastTick = 0;
+  double? _lastPointerY;
   int _score = 0;
   int _stars = 0;
   bool _playing = false;
@@ -64,6 +65,7 @@ class _StellaSpaceAdventurePageState extends State<StellaSpaceAdventurePage>
       _elapsed = 0;
       _spawnTimer = 0;
       _lastTick = 0;
+      _lastPointerY = null;
       _score = 0;
       _stars = 0;
       _gameOver = false;
@@ -161,6 +163,7 @@ class _StellaSpaceAdventurePageState extends State<StellaSpaceAdventurePage>
 
     _clock.stop();
     _ticker.stop();
+    _lastPointerY = null;
 
     setState(() {
       _playing = false;
@@ -168,12 +171,38 @@ class _StellaSpaceAdventurePageState extends State<StellaSpaceAdventurePage>
     });
   }
 
-  void _movePlayer(Offset position, Size size) {
+  // A new touch only establishes a reference point. Stella does not jump
+  // to the finger's absolute screen position.
+  void _onPointerDown(Offset position) {
+    if (!_playing) return;
+    _lastPointerY = position.dy;
+  }
+
+  // Move Stella by the finger's movement since the previous pointer event.
+  // Releasing and touching elsewhere therefore never causes a sudden jump.
+  void _onPointerMove(Offset position, Size size) {
     if (!_playing || size.height <= 0) return;
 
+    final double? previousY = _lastPointerY;
+    _lastPointerY = position.dy;
+
+    if (previousY == null) return;
+
+    final double deltaY = position.dy - previousY;
+    if (deltaY == 0) return;
+
+    final double nextY =
+        (_playerY + deltaY / size.height).clamp(0.10, 0.90).toDouble();
+
+    if (nextY == _playerY) return;
+
     setState(() {
-      _playerY = (position.dy / size.height).clamp(0.10, 0.90).toDouble();
+      _playerY = nextY;
     });
+  }
+
+  void _onPointerEnd() {
+    _lastPointerY = null;
   }
 
   @override
@@ -271,8 +300,11 @@ class _StellaSpaceAdventurePageState extends State<StellaSpaceAdventurePage>
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onPanDown: (details) => _movePlayer(details.localPosition, size),
-          onPanUpdate: (details) => _movePlayer(details.localPosition, size),
+          onPanDown: (details) => _onPointerDown(details.localPosition),
+          onPanUpdate: (details) =>
+              _onPointerMove(details.localPosition, size),
+          onPanEnd: (_) => _onPointerEnd(),
+          onPanCancel: _onPointerEnd,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(26),
             child: Stack(
